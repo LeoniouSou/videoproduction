@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env*
+.venv/
+output/
+work/
+*.key
+.DS_Store
