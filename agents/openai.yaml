@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mr. Su School Video V5"
+  short_description: "Produce branded study-in-China videos from BD briefs"
+  default_prompt: "Use $mrsu-school-video to produce a school video from my BD brief."

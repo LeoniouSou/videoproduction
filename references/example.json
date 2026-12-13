@@ -1,0 +1,323 @@
+{
+  "school": "Zhejiang Sci-Tech University",
+  "keyword": "ZSTU",
+  "year": 2026,
+  "bd": {
+    "degree": [
+      10,
+      11,
+      12
+    ],
+    "stack": [
+      13
+    ],
+    "fashion": [
+      7
+    ],
+    "language": [
+      16,
+      18,
+      19,
+      20,
+      21
+    ]
+  },
+  "brief": {
+    "degree": "Pay semester 1, waiver for 2 and 3",
+    "stack": "Semester 3 can stack RMB 20,000/year if awarded",
+    "fashion": "English-taught Fashion Design and Engineering",
+    "language": "September RMB 7,000 then apply for second semester waiver"
+  },
+  "hooks": [
+    [
+      "Half off your first year's tuition?",
+      95
+    ],
+    [
+      "Two scholarships in one semester?",
+      92
+    ],
+    [
+      "Study Chinese in Hangzhou for 7,000 RMB a year?",
+      90
+    ],
+    [
+      "Study fashion in English in Hangzhou?",
+      83
+    ],
+    [
+      "One semester paid, two covered?",
+      89
+    ]
+  ],
+  "lines": [
+    [
+      0.0,
+      1.95,
+      "Half off your first year's tuition?"
+    ],
+    [
+      1.95,
+      4.63,
+      "Plus a shot at 20,000 RMB a year?"
+    ],
+    [
+      4.63,
+      6.43,
+      "Right here in Hangzhou,"
+    ],
+    [
+      6.43,
+      9.0,
+      "at Zhejiang Sci-Tech University."
+    ],
+    [
+      9.0,
+      12.0,
+      "It started as a silk school in 1897."
+    ],
+    [
+      12.0,
+      15.36,
+      "Today, you can see that history in its fashion program."
+    ],
+    [
+      15.36,
+      16.85,
+      "Here's what's rare in China."
+    ],
+    [
+      16.85,
+      20.22,
+      "You can study Fashion Design and Engineering in English."
+    ],
+    [
+      20.22,
+      23.0,
+      "You'll learn to choose fabrics and turn them into clothes."
+    ],
+    [
+      23.0,
+      25.0,
+      "So, what would you actually pay?"
+    ],
+    [
+      25.0,
+      27.5,
+      "For a degree, you pay for semester one."
+    ],
+    [
+      27.5,
+      30.65,
+      "The freshman scholarship covers semesters two and three."
+    ],
+    [
+      30.65,
+      32.72,
+      "That's half off your first year."
+    ],
+    [
+      32.72,
+      38.0,
+      "In semester three, you can also apply for another scholarship worth 20,000 RMB a year."
+    ],
+    [
+      38.0,
+      40.55,
+      "Now, what if you're coming just to learn Chinese?"
+    ],
+    [
+      40.55,
+      42.48,
+      "I've got something for you, too."
+    ],
+    [
+      42.48,
+      44.58,
+      "It's like buy one, get one free."
+    ],
+    [
+      44.58,
+      45.55,
+      "Here's how."
+    ],
+    [
+      45.55,
+      46.91,
+      "Start in September."
+    ],
+    [
+      46.91,
+      49.52,
+      "Pay 7,000 RMB for your first semester."
+    ],
+    [
+      49.52,
+      52.04,
+      "Then apply for a scholarship to cover the second."
+    ],
+    [
+      52.04,
+      55.55,
+      "If you get it, that's a year of Chinese for 7,000 RMB."
+    ],
+    [
+      55.55,
+      56.66,
+      "Follow Mr. Su."
+    ],
+    [
+      56.66,
+      58.99,
+      "Message me ZSTU and tell me,"
+    ],
+    [
+      58.99,
+      60.33,
+      "degree or Chinese?"
+    ],
+    [
+      60.33,
+      61.5,
+      "I'll help you apply."
+    ]
+  ],
+  "voice": "voice.wav",
+  "pause": [
+    38,
+    43
+  ],
+  "flash": [
+    2,
+    6.5,
+    12,
+    13.5,
+    17,
+    17.5,
+    18.5,
+    22,
+    25,
+    30.5,
+    33,
+    36,
+    43,
+    43.5,
+    45.5,
+    47,
+    54
+  ],
+  "card": [
+    "Both programs require a high school diploma.",
+    "ENGLISH-TAUGHT BACHELOR’S",
+    "Fashion Design and Engineering",
+    "CSCA Mathematics required",
+    "IELTS 5.5+ or TOEFL 80+",
+    "or an accepted English exemption",
+    "CHINESE LANGUAGE PROGRAM",
+    "Under 55   /   No HSK required"
+  ],
+  "background": "campus_0.jpg",
+  "sources": [
+    "https://admission.zstu.edu.cn/en/CollegeSubInfo/20",
+    "https://admission.zstu.edu.cn/en/applicationinfo/256",
+    "https://zs.zstu.edu.cn/info/1059/2141.htm"
+  ],
+  "post": "Which would you choose in Hangzhou? Study fashion in English or spend a year learning Chinese? September language students can apply for a second-semester tuition scholarship. DM Mr. Su “ZSTU” with your age and program. #StudyInChina #Hangzhou #ZSTU",
+  "media": [
+    [
+      0,
+      "h1.jpg",
+      "https://ak-d.tripcdn.com/images/100u0x000000l26s5256C_C_760_506_R5.jpg?proc=source%2Ftrip",
+      0.5,
+      0
+    ],
+    [
+      1,
+      "clip1.mp4",
+      "https://news.zstu.edu.cn/info/1006/39888.htm#t=194.5",
+      0.5,
+      0
+    ],
+    [
+      2,
+      "d5.jpg",
+      "https://one.zstu.edu.cn/file/c18b7fa5-d143-4547-b062-33f8b3cf4112",
+      0.46,
+      -0.17
+    ]
+  ],
+  "layers": [
+    [
+      "host",
+      15.5,
+      17,
+      985,
+      790
+    ],
+    [
+      "host",
+      56,
+      61.5,
+      940,
+      735
+    ],
+    [
+      "add",
+      0,
+      2,
+      "DEGREE  /  HANGZHOU",
+      293,
+      874,
+      91,
+      "C",
+      3,
+      1
+    ],
+    [
+      "add",
+      0,
+      2,
+      "50% OFF",
+      1015,
+      919,
+      273,
+      "Y",
+      4
+    ],
+    [
+      "add",
+      0,
+      2,
+      "FIRST-YEAR TUITION",
+      1260,
+      843,
+      117,
+      "P",
+      -3,
+      1
+    ],
+    [
+      "add",
+      2,
+      4.5,
+      "SCHOLARSHIP CHANCE",
+      296,
+      863,
+      100,
+      "P",
+      -3,
+      1
+    ],
+    [
+      "add",
+      2,
+      4.5,
+      "+ ¥20,000",
+      1110,
+      916,
+      267,
+      "Y",
+      5
+    ]
+  ]
+}

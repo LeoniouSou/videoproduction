@@ -1,0 +1,4 @@
+---
+alwaysApply: true
+---
+Read SKILL.md and references/plan.json before producing a school video. Work from the project root. Keep each school in a fresh work/ directory. Do not overwrite approved outputs or publish automatically. Use README.md for installation and sample commands.
