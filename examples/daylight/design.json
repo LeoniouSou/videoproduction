@@ -1,0 +1,84 @@
+{
+  "batch": "demo01",
+  "version": "v1",
+  "major_media": {
+    "fin": "fin",
+    "ib": "ib"
+  },
+  "pages": [
+    {
+      "key": "front",
+      "kind": "cover",
+      "seconds": 4.8,
+      "tag": "Bachelor’s degree",
+      "tag_cn": "本科项目",
+      "facts": [
+        "fee",
+        "lang"
+      ],
+      "media": [
+        "sky"
+      ],
+      "en": [
+        "¥8,000",
+        "Tuition per year",
+        "Housing costs extra.",
+        "Taught in English",
+        "Proof of English required."
+      ],
+      "cn": [
+        "8,000 元",
+        "每年学费",
+        "住宿另付。",
+        "英语授课",
+        "须提交英语水平证明。"
+      ]
+    },
+    {
+      "key": "housing",
+      "kind": "fees",
+      "seconds": 4.8,
+      "tag": "Housing",
+      "tag_cn": "住宿",
+      "facts": [
+        "fee"
+      ],
+      "media": [
+        "dorm"
+      ],
+      "en": [
+        "Does tuition\ncover *housing?*",
+        "Housing is separate.",
+        "Ask for the dorm rates."
+      ],
+      "cn": [
+        "学费包含住宿吗？",
+        "住宿另付。",
+        "请询问宿舍价格。"
+      ]
+    },
+    {
+      "key": "take",
+      "kind": "tip",
+      "seconds": 4.8,
+      "tag": "Mr.Su",
+      "tag_cn": "苏老师",
+      "media": [
+        "class"
+      ],
+      "en": [
+        "Add housing to your tuition budget.",
+        "Want the fee breakdown?"
+      ],
+      "cn": [
+        "做预算时，别忘了把住宿费也算上。",
+        "想看详细费用吗？"
+      ]
+    }
+  ],
+  "tags": [
+    "#StudyInChina",
+    "#Business",
+    "#MrSu"
+  ]
+}

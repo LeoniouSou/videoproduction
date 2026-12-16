@@ -1,0 +1,129 @@
+@font-face{font-family:Manrope;src:url("BRAND/fonts/manrope-latin.woff2") format("woff2");font-weight:200 800;font-display:block}
+:root{--blue:#1d57e4;--royal:#2160fb;--ink:#15171c;--soft:#384150;--sky:#edf3ff;--line:#dfe7f6;--gold:#ffc53d;--shadow:0 7px 19px rgb(33 83 181 / .08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--sky);font:600 16px/1.25 Manrope,Arial,sans-serif;letter-spacing:-.02em;color:var(--ink);text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+img,svg{display:block}svg{flex-shrink:0}
+main{width:360px;height:100vh;overflow:hidden;position:relative;background:linear-gradient(165deg,#f0f5ff 0,#eaf1ff 100%)}
+header{position:absolute;left:20px;right:20px;top:19px;height:28px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+header img{width:151px}
+header span{display:flex;align-items:center;gap:4px;color:var(--blue);font:800 13px/1.15 Manrope;letter-spacing:-.025em;padding:7px 12px;background:#fff;border-radius:60px}
+h1,h2,h3,.huge{font-weight:800;letter-spacing:-.048em;line-height:1.055}
+b{font-weight:800}
+em{font-style:normal;position:relative;color:var(--blue);z-index:0;display:inline-block;white-space:nowrap}
+em>svg{position:absolute;z-index:-1;width:105%;height:.21em;left:-1.5%;bottom:-.11em}
+figure{overflow:hidden;border-radius:20px;background:#f6f8fe;box-shadow:var(--shadow)}
+figure>img{height:100%;width:100%;object-fit:cover}
+.disc{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:39px;height:39px;background:#e4ecff;color:var(--royal);border-radius:100px}
+.hero{position:absolute;top:59px;left:0;right:0;z-index:2;text-align:center}
+.hero h1{font-size:37.5px;line-height:1.02}
+.city{position:absolute;top:115px;bottom:173px;left:0;right:0;border-radius:0;box-shadow:none;mask-image:linear-gradient(transparent 5%,#0001 10%,#000 35%)}
+.city img{object-position:50% 49%}
+.quick{position:absolute;bottom:0;left:0;width:360px;height:207px;background:white;border-radius:31px 31px 0 0;padding:3px 21px 10px}
+.fee{height:75px;display:flex;align-items:center;gap:14px}
+.fee .huge{font-size:54px;line-height:1;color:var(--blue);letter-spacing:-.06em}
+.fee .huge span{font-size:.83em;vertical-align:.08em;margin-right:.035em}
+.fee h3{font-size:21px;letter-spacing:-.039em;line-height:1.16}
+.fee p,.line p{color:var(--soft);font-size:14.4px;font-weight:590;letter-spacing:-.02em}
+.fee p{margin-top:3px;font-size:13.35px}
+.line{height:60px;display:flex;gap:12px;align-items:center;border-top:1px solid var(--line)}
+.line h3{font-size:17.7px;letter-spacing:-.032em;margin-bottom:3px}
+.majors .head{font-size:35.5px}
+.choices{position:absolute;inset:159px 20px 19px;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px}
+.major{background:#fff;border-radius:17px;display:flex;align-items:center;min-height:0;overflow:hidden;box-shadow:var(--shadow)}
+.major figure{border-radius:0;width:42%;height:100%;box-shadow:none}
+.major figure img{object-position:50% 48%}
+.major:first-child figure img{object-position:50% 38%}
+.major h2{font-size:21.5px;line-height:1.12;letter-spacing:-.04em;margin-left:15px}
+.head{position:absolute;top:66px;left:20px;right:16px;font-size:35px}
+.scene{position:absolute;left:20px;right:20px;top:161px;height:168px}
+.scene img{object-position:50% 40%}
+.answer{position:absolute;bottom:19px;left:20px;right:20px;background:white;box-shadow:var(--shadow);border-radius:20px;padding:17px 16px 18px 17px;display:flex;gap:12px;flex-flow:column}
+.answer .answerTitle{display:flex;align-items:center;gap:10px}
+.answer .disc{width:31px;height:31px}
+.answer h2{font-size:22px;line-height:1.11;letter-spacing:-.037em}
+.answer h2 b{color:var(--blue);white-space:nowrap}
+.answer p,.apply p.advice{text-wrap:balance}
+.answer p{font-size:16.3px;font-weight:575;line-height:1.28;color:var(--soft);letter-spacing:-.023em}
+.album{position:absolute;top:155px;height:192px;left:20px;right:20px;display:grid;grid-template-rows:1.22fr 1fr;grid-template-columns:1fr 1.05fr;gap:7px}
+.album figure{min-height:0;min-width:0;border-radius:16px}
+.album figure:first-child{grid-column:1/-1}
+.album figure:first-child>img{object-position:50% 65%}
+.album figure:last-child>img{object-position:50% 61%}
+.friends{position:absolute;top:65px;height:164px;left:20px;right:20px}
+.friends img{object-position:50% 42%}
+#tip{position:absolute;left:20px;right:19px;top:245px;display:flex;gap:13px;align-items:center}
+#tip img{width:51px;height:51px;border-radius:50%;flex-shrink:0}
+#tip b{font-size:15px;color:var(--blue);letter-spacing:-.02em}
+#tip h2{font-size:31px;margin-top:2px}
+.apply p.advice{position:absolute;left:21px;right:20px;top:312px;font-size:17px;font-weight:600;letter-spacing:-.025em;line-height:1.23}
+.cta{background:var(--royal);position:absolute;bottom:0;left:0;right:0;text-align:center;border-radius:32px 32px 0 0;height:110px;color:white;padding-top:18px}
+.cta p{font-size:18px;font-weight:760;letter-spacing:-.03em}
+.cta strong{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:var(--ink);border-radius:100px;font-size:19px;letter-spacing:-.025em;padding:10px 23px;line-height:1.23;margin-top:10px;font-weight:800}
+@media (min-height:600px){
+ header{top:37px}
+ .hero{top:88px}
+ .hero h1{font-size:40px;line-height:1.055}
+ .city{top:141px;bottom:214px;mask-image:linear-gradient(transparent 6%,#0001 13%,#000 35%)}
+ .city img{object-position:50% 48%}
+ .quick{height:265px;padding:4px 21px 35px;border-radius:36px 36px 0 0}
+ .fee{height:85px}
+ .fee .huge{font-size:56px}
+ .fee h3{font-size:21.8px}
+ .fee p{font-size:13.7px}
+ .line{height:68px;gap:12px}
+ .line h3{font-size:18.6px;margin-bottom:4px}
+ .line p{font-size:15.1px}
+ .disc{width:42px;height:42px}
+ .majors .head{font-size:37px}
+ .choices{top:202px;bottom:67px;gap:13px}
+ .major figure{width:43%}
+ .major h2{font-size:22.3px}
+ .head{top:95px}
+ .answer p{font-size:17.4px;line-height:1.29}
+ .album{top:197px;height:240px;gap:8px;grid-template-rows:1.35fr 1fr}
+ .friends{top:95px;height:227px}
+ #tip{top:347px;gap:14px}
+ #tip img{width:57px;height:57px}
+ #tip b{font-size:16px}
+ #tip h2{font-size:34px}
+ .apply p.advice{top:420px;font-size:18px}
+ .cta{height:154px;padding-top:23px;border-radius:36px 36px 0 0}
+ .cta p{font-size:18px}
+ .cta strong{font-size:20px;margin-top:13px;padding:12px 26px}
+}
+
+
+.apply p.advice{font-size:16.6px;line-height:1.28;letter-spacing:-.026em}
+@media(min-height:600px){.apply p.advice{font-size:17.4px}}
+/* Shared, measured type, with ample photo space on both canvases. */
+header img{max-width:46%}
+header span{font-size:12px;max-width:51%;white-space:nowrap}
+.hero{padding:0 14px}
+.hero h1,.head,.major h2,.fee h3{text-wrap:balance}
+.head{font-size:35px;line-height:1.06}
+.scene,.album{top:158px;bottom:154px;height:auto}
+.answer{bottom:18px;top:auto;gap:9px}
+.answer h2{font-size:20px}
+.answer p{font-size:16px}
+.choices{grid-template-rows:repeat(var(--count),minmax(0,1fr))}
+.choices[data-count="1"] .major{display:grid;grid-template-rows:68% 32%;grid-template-columns:minmax(0,1fr)}
+.choices[data-count="1"] figure{width:100%}
+.choices[data-count="1"] h2{text-align:center;margin:0 12px;font-size:24px}
+.major h2{margin:0 9px 0 14px;min-width:0}
+.line>div:last-child,.fee>div:last-child,.answerTitle h2{min-width:0}
+.fee .huge{flex:none;font-size:48px;white-space:nowrap}
+.quick .fee h3{font-size:20px}
+.tag-slim header span{font-size:11px}
+.quick.single{height:153px}
+main:has(.single) .city{bottom:120px}
+#tip b{display:block}
+#tip>div:last-child{flex:1;min-width:0}
+.cta strong{max-width:95%;white-space:nowrap}
+@media(min-height:600px){
+ .scene,.album{top:201px;height:auto;bottom:211px}
+ .answer{bottom:62px;top:auto;padding:19px 17px}
+ .head{font-size:37px}
+ .quick.single{height:200px}
+ main:has(.single) .city{bottom:150px}
+ .fee .huge{font-size:53px}
+}

@@ -1,0 +1,157 @@
+/* Only loaded for the three opt-in cover compositions. Units are 1/3 of the final pixels. */
+.composition{--g:20px;--pad:20px;--end:0px;--edge:16px;--footer:80px}
+.composition header{top:var(--pad);left:var(--g);right:var(--g);height:25px}
+.composition header img{width:137px}
+.composition header span{font-size:13px;font-weight:760;letter-spacing:-.025em;padding:6px 10px}
+.composition .place,.composition h1,.composition .benefit,.composition .summary,.composition .list{position:absolute;inset:auto var(--g);z-index:2}
+.composition .place{inset:auto 0;z-index:0;box-shadow:none;border-radius:0}
+.place:after{content:"";position:absolute;inset:0}
+.composition h1,.value,.what{font-weight:800;line-height:1.01;letter-spacing:-.055em}
+.composition .value,.composition .what,.composition .condition,.composition .summary>*{display:block}
+.composition .condition{font-size:15px;letter-spacing:-.02em;line-height:1.26;font-weight:640}
+.composition .summary{font-size:15px;line-height:1.35;letter-spacing:-.022em}
+.composition .summary b{font-size:18px;letter-spacing:-.035em;font-weight:800}
+.composition .list{color:var(--ink);bottom:var(--footer);display:grid;align-content:center;gap:4px}
+.composition .list h2{font-size:15px;color:var(--blue);letter-spacing:-.026em;line-height:1.25;font-weight:800}
+.composition .option{display:flex;align-items:center;font-weight:670;font-size:14px;letter-spacing:-.018em;gap:7px;line-height:1.2}
+.composition .option svg{color:var(--blue);width:14px;height:14px}
+.composition .cta{z-index:3;height:var(--footer);align-items:center;display:flex;justify-content:center;flex-direction:column;padding:0 0 var(--end);gap:6px;border-radius:0;background:var(--blue)}
+.composition .cta p{font-size:15px;line-height:1.15}
+.composition .cta strong{font-size:16px;margin:0;padding:8px 20px}
+.composition.print{--pad:14px;--g:18px;--split:232px}
+.print header img{width:125px}
+/* A single warm field, oversized amount and a photograph entering from below. */
+.scholarship{background:linear-gradient(125deg,#fffaeb,#fff3d1 58%,#fff9ed)}
+.scholarship header span{background:transparent;padding:0;color:#654507}
+.scholarship h1{top:66px;font-size:42px}
+.scholarship .benefit{top:116px}
+.scholarship .value{font-size:79px;letter-spacing:-.076em;line-height:1;color:var(--blue);margin-left:-2px}
+.scholarship .what{font-size:39px;position:relative;display:inline-block}
+.scholarship .what:after{position:absolute;content:"";bottom:-.26em;left:-1%;height:.25em;width:103%;border-radius:50%;border-top:.109em solid var(--gold);transform:rotate(-1.35deg)}
+.scholarship .condition{margin-top:17px;color:#503e22;font-size:16px}
+.scholarship .place{height:51%;bottom:0}
+.scholarship .place:after{background:linear-gradient(#fff5d9 0%,#fff6ddc4 15%,#fff8dc00 37%,transparent 70%,#221404bf 100%)}
+.scholarship .place{mask-image:linear-gradient(transparent,#000 31%)}
+.scholarship .summary{bottom:var(--edge);display:flex;align-items:center;justify-content:space-between;font-size:14px;color:white;line-height:1.15;text-shadow:0 1px 4px #201203a8}
+.scholarship .summary b{font-size:16px}
+.scholarship .summary span{padding-left:13px;border-left:1px solid #fffc}
+.scholarship.print{--split:255px;background:linear-gradient(#fff5d9 0 var(--split),white var(--split))}
+.scholarship.print h1{top:49px;font-size:27px}
+.scholarship.print .benefit{top:80px}
+.scholarship.print .value{font-size:60px;letter-spacing:-.065em}
+.scholarship.print .what{font-size:26px}
+.scholarship.print .condition{font-size:14px;margin-top:10px}
+.scholarship.print .place{top:161px;height:calc(var(--split) - 161px)}
+.scholarship.print .place:after{background:linear-gradient(#fff5d9,transparent 46%)}
+.scholarship.print .place img{object-position:50% 30%!important}
+.scholarship.print .summary{top:calc(var(--split) + 15px);bottom:auto;color:var(--ink);text-shadow:none;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.scholarship.print .summary span{border-color:var(--line)}
+.scholarship.print .list{top:calc(var(--split) + 48px)}
+/* A study-choice cover with a blue field and circular architectural cutout. */
+.count{background:var(--royal);color:white}
+.count header span,.photo header span{background:#fff;color:var(--blue)}
+.count h1{font-size:47px;top:67px}
+.count em,.photo em{color:#fff}
+.count h1 em svg{width:100%;left:0}
+.count .place{height:222px;width:222px;right:-19px;left:auto;top:172px;border-radius:50%}
+.count .place:after{border-radius:50%;box-shadow:inset 0 0 0 1px #fff2}
+.count .benefit{top:172px}
+.count .value{font-size:136px;line-height:.98;letter-spacing:-.08em;width:max-content;margin-left:-3px;position:relative}
+.count .value:after{content:"";display:block;width:.155em;height:.155em;background:var(--gold);border-radius:50%;position:absolute;right:-.21em;top:.18em}
+.count .what{font-size:23px;width:129px;letter-spacing:-.038em}
+.count .condition{margin-top:8px;font-size:14px;width:135px}
+.count .summary{bottom:var(--edge);padding-top:12px;border-top:1px solid #ffffff66}
+.count .summary b{font-size:18px}
+.count .summary span{font-size:14px;margin-top:2px}
+.count.print{--split:211px;background:linear-gradient(var(--royal) var(--split),white var(--split))}
+.count.print h1{top:50px;font-size:29px}
+.count.print .place{width:164px;height:164px;top:45px;right:-38px}
+.count.print .benefit{top:120px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:1px 13px}
+.count.print .value{font-size:68px;grid-row:1/3;margin:0}
+.count.print .value:after{display:none}
+.count.print .what{font-size:18px;align-self:end;width:137px}
+.count.print .condition{margin:2px 0 0;align-self:start;font-size:13px;width:126px}
+.count.print .summary{bottom:auto;top:calc(var(--split) + 10px);color:var(--ink);border:none;padding:0}
+.count.print .summary b{font-size:16px}
+.count.print .list{border-top:1px solid var(--line);top:calc(var(--split) + 60px)}
+/* An edge-to-edge photograph leaves the skyline visible above the question. */
+.photo{background:#fff;color:white}
+.photo .place{inset:0}
+.photo .place:after{background:linear-gradient(180deg,#160f39b3,transparent 22%,#231a3b08 32%,#201534c9 57%,#1a1534e8 80%,#201536f5)}
+.photo h1{font-size:45px;top:44%;line-height:1.025;letter-spacing:-.046em}
+.photo .lead{display:block;font-size:21px;font-weight:730;letter-spacing:-.025em;line-height:1.2;margin-bottom:8px}
+.photo .benefit{top:76%;font-size:21px;line-height:1.2}
+.photo .benefit .value,.photo .benefit .what{display:inline;letter-spacing:-.032em}
+.photo .what:before{content:" "}
+.photo .condition{margin-top:6px;letter-spacing:-.016em}
+.photo .summary{bottom:var(--edge);display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #fff6;padding-top:11px}
+.photo .summary b,.photo .summary span{font-size:13px;line-height:1.25}
+.photo .summary span{text-align:right}
+.photo.print{--split:207px}
+.photo.print .place{bottom:calc(100% - var(--split))}
+.photo.print .place:after{background:linear-gradient(#201536bf,transparent 31%,#1a1230a3 55%,#1f1734f5)}
+.photo.print h1{top:87px;font-size:34px}
+.photo.print .lead{font-size:16px;margin-bottom:4px}
+.photo.print .benefit{top:calc(var(--split) + 8px);color:var(--ink);font-size:18px}
+.photo.print .condition{font-size:13px;margin-top:3px}
+.photo.print .summary{top:calc(var(--split) + 55px);bottom:auto;color:var(--soft);border:0;padding:0}
+.photo.print .list{top:calc(var(--split) + 77px);border-top:1px solid var(--line)}
+@media(min-height:600px){
+ .composition{--pad:31px;--g:23px;--edge:62px;--end:18px;--footer:112px}
+ .composition.print{--pad:23px;--g:20px}
+ .composition header img{width:144px}
+ .composition .list{gap:7px}
+ .composition .list h2{font-size:17px}
+ .composition .option{font-size:15px}
+ .composition .cta{gap:9px}
+ .composition .cta p{font-size:17px}
+ .composition .cta strong{font-size:17px;padding:10px 23px}
+ .scholarship.first h1{top:91px;font-size:44px}
+ .scholarship.first .benefit{top:151px}
+ .scholarship.first .value{font-size:80px}
+ .scholarship.first .what{font-size:42px}
+ .scholarship.first .condition{margin-top:22px;font-size:17px}
+ .scholarship.first .place{height:57%}
+ .scholarship.first .place:after{background:linear-gradient(#fff5d9 0%,#fff6ddab 14%,#fff8dc00 33%,transparent 61%,#221404bf 88%,#221404ca)}
+ .scholarship.print{--split:350px}
+ .scholarship.print h1{top:66px;font-size:36px}
+ .scholarship.print .benefit{top:106px}
+ .scholarship.print .value{font-size:73px}
+ .scholarship.print .what{font-size:31px}
+ .scholarship.print .condition{margin-top:16px;font-size:16px}
+ .scholarship.print .place{top:202px;height:148px}
+ .scholarship.print .summary{top:calc(var(--split) + 24px);padding-bottom:20px}
+ .scholarship.print .list{top:calc(var(--split) + 66px)}
+ .count.first h1{top:88px;font-size:50px}
+ .count.first .benefit{top:221px}
+ .count.first .place{top:209px;right:-59px;height:263px;width:263px}
+ .count.first .value{font-size:150px}
+ .count.first .what{margin-top:9px;font-size:24px;width:122px}
+ .count.first .condition{font-size:15px;margin-top:10px;width:134px}
+ .count.first .summary{padding-top:18px}
+ .count.first .summary b{font-size:19px}
+ .count.first .summary span{font-size:15px;margin-top:4px}
+ .count.print{--split:285px}
+ .count.print h1{top:69px;font-size:35px}
+ .count.print .benefit{top:160px}
+ .count.print .place{top:71px;width:192px;height:192px;right:-66px}
+ .count.print .value{font-size:95px}
+ .count.print .what{font-size:20px}
+ .count.print .condition{font-size:14px}
+ .count.print .summary{top:calc(var(--split) + 22px)}
+ .count.print .summary b{font-size:18px}
+ .count.print .summary span{font-size:15px}
+ .count.print .list{top:calc(var(--split) + 87px)}
+ .photo.first h1{top:46%;font-size:44px}
+ .photo.first .lead{font-size:23px;margin-bottom:11px}
+ .photo.first .benefit{top:72%;font-size:22px}
+ .photo.first .condition{font-size:16px;margin-top:8px}
+ .photo.first .summary{padding-top:17px}
+ .photo.print{--split:274px}
+ .photo.print h1{top:124px;font-size:40px}
+ .photo.print .lead{font-size:18px;margin-bottom:7px}
+ .photo.print .benefit{top:calc(var(--split) + 19px);font-size:21px}
+ .photo.print .condition{font-size:15px;margin-top:7px}
+ .photo.print .summary{top:calc(var(--split) + 84px)}
+ .photo.print .list{top:calc(var(--split) + 121px)}
+}

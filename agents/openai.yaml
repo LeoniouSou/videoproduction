@@ -1,4 +1,4 @@
 interface:
-  display_name: "Mr. Su School Video V5"
-  short_description: "Produce branded study-in-China videos from BD briefs"
-  default_prompt: "Use $mrsu-school-video to produce a school video from my BD brief."
+  display_name: "Mr.Su 招生视频"
+  short_description: "招生动态海报，先选题再审双画幅分镜，支持出片、数据复盘及长口播"
+  default_prompt: "请用 $mrsu-school-video 根据校名和 BD 卖点核对专业及授课语言，先给主推 S 和备选卡。等我选题后给双画幅封面、完整分镜与中英文对照，设计通过再出片。"

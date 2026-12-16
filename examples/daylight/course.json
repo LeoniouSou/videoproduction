@@ -1,0 +1,78 @@
+{
+  "batch": "demo01",
+  "version": "v1",
+  "pages": [
+    {
+      "key": "front",
+      "kind": "cover",
+      "seconds": 4.8,
+      "tag": "Chinese classes",
+      "tag_cn": "汉语课程",
+      "facts": [
+        "fee",
+        "start"
+      ],
+      "media": [
+        "sky"
+      ],
+      "en": [
+        "¥3,500",
+        "Per semester",
+        "Housing costs extra.",
+        "Beginners welcome",
+        "Groups are based on level."
+      ],
+      "cn": [
+        "3,500 元",
+        "每学期",
+        "住宿另付。",
+        "欢迎零基础",
+        "按水平分班。"
+      ]
+    },
+    {
+      "key": "level",
+      "kind": "detail",
+      "tag": "Classes",
+      "tag_cn": "课堂",
+      "media": [
+        "class"
+      ],
+      "facts": [
+        "start"
+      ],
+      "en": [
+        "New to *Chinese?*",
+        "Beginners are welcome.",
+        "You’ll join a group at your level."
+      ],
+      "cn": [
+        "第一次学中文？",
+        "欢迎初学者。",
+        "你会加入适合自己水平的班级。"
+      ]
+    },
+    {
+      "key": "take",
+      "kind": "tip",
+      "seconds": 4.8,
+      "tag": "Mr.Su",
+      "tag_cn": "苏老师",
+      "media": [
+        "ib"
+      ],
+      "en": [
+        "Choose a class that fits your level.",
+        "Need help with placement?"
+      ],
+      "cn": [
+        "选适合自己水平的班。",
+        "需要了解分班方式吗？"
+      ]
+    }
+  ],
+  "tags": [
+    "#StudyChinese",
+    "#MrSu"
+  ]
+}

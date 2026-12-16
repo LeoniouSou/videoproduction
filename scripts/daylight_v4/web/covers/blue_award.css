@@ -1,0 +1,47 @@
+/* The only display number in this layout is the award. The list belongs on the poster. */
+.blue_award{background:var(--royal);color:white;--photo:150px;--photo-right:-37px;--photo-top:65px}
+.blue_award .place{width:var(--photo);height:var(--photo);border-radius:50%;left:auto;right:var(--photo-right);top:var(--photo-top)}
+.blue_award h1{top:93px;line-height:1.045;font-size:39px;letter-spacing:-.053em}
+.blue_award h1 em{color:white}
+.blue_award h1 em svg{bottom:-.14em}
+.blue_award .benefit{top:226px}
+.blue_award .value{width:max-content;white-space:nowrap;font-size:80px;letter-spacing:-.076em;line-height:1.05;margin-left:-2px}
+.blue_award .what{font-size:28px;margin-top:8px;letter-spacing:-.036em;line-height:1.1}
+.blue_award .condition{font-size:16px;line-height:1.3;font-weight:600;margin-top:9px}
+.blue_award .summary{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff63;bottom:var(--edge);padding-top:14px}
+.blue_award .summary b,.blue_award .summary span{font-size:15px;line-height:1.27;font-weight:680;letter-spacing:-.022em}
+.blue_award.print{--photo:127px;--photo-right:-20px;--photo-top:47px;--split:241px;background:linear-gradient(var(--royal) var(--split),white var(--split))}
+.blue_award.print h1{top:48px;font-size:26px;line-height:1.06}
+.blue_award.print .benefit{top:115px}
+.blue_award.print .value{font-size:55px;line-height:1}
+.blue_award.print .what{font-size:21px;margin-top:6px}
+.blue_award.print .condition{font-size:14px;margin-top:4px}
+.blue_award.print .summary{bottom:auto;top:var(--split);padding:9px 0;border-top:0;border-bottom:1px solid var(--line);color:var(--soft)}
+.blue_award.print .summary b,.blue_award.print .summary span{font-size:13px}
+.blue_award.print .list{top:calc(var(--split) + 36px);gap:3px}
+/* A short, emphasized award name should remain readable under the amount in a three-column feed. */
+.blue_award .what:has(>b:only-child){letter-spacing:-.05em;line-height:1.03}
+.blue_award.first .what:has(>b:only-child){font-size:53px;margin-top:4px}
+.blue_award.print .what:has(>b:only-child){font-size:38px;margin-top:4px}
+.blue_award.print .what:has(>b:only-child) + .condition{margin-top:2px}
+@media(min-height:600px){
+  .blue_award.first{--photo:166px;--photo-right:-54px;--photo-top:92px}
+  .blue_award.first h1{top:129px;font-size:39px}
+  .blue_award.first .benefit{top:286px}
+  .blue_award.first .value{font-size:81px}
+  .blue_award.first .what{font-size:29px;margin-top:12px}
+  .blue_award.first .condition{font-size:17px;margin-top:14px}
+  .blue_award.first .summary{padding-top:18px}
+  .blue_award.print{--photo:146px;--photo-right:-39px;--photo-top:65px;--split:311px}
+  .blue_award.print h1{top:65px;font-size:31px}
+  .blue_award.print .benefit{top:147px}
+  .blue_award.print .value{font-size:59px}
+  .blue_award.print .what{font-size:25px;margin-top:12px}
+  .blue_award.print .condition{font-size:16px;margin-top:7px}
+  .blue_award.print .summary{padding:12px 0}
+  .blue_award.print .summary b,.blue_award.print .summary span{font-size:14px}
+  .blue_award.print .list{top:calc(var(--split) + 45px);gap:6px}
+  .blue_award.first .what:has(>b:only-child){font-size:54px;margin-top:9px}
+  .blue_award.print .what:has(>b:only-child){font-size:43px;margin-top:10px}
+  .blue_award.print .what:has(>b:only-child) + .condition{margin-top:6px}
+}

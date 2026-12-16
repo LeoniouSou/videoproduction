@@ -1,0 +1,126 @@
+{
+  "school": {
+    "id": "sample",
+    "name": "示例高校（虚构，仅供离线测试）",
+    "en": "Sample University",
+    "city": "Demo City",
+    "public": false
+  },
+  "opinion": "我会先看能选的专业和一年要花多少钱。",
+  "projects": {
+    "ug": {
+      "type": "degree",
+      "label": "英语授课本科",
+      "intake": "演示批次",
+      "facts": {
+        "fee": {
+          "label": "学费",
+          "bd": "本批每学年 ¥8,000，住宿另付。",
+          "must_show": [
+            "per year"
+          ],
+          "forbid": [
+            "free tuition"
+          ]
+        },
+        "lang": {
+          "label": "语言证明",
+          "official": "须提交英语水平证明。",
+          "source": "https://admissions.example/ug"
+        }
+      },
+      "catalog_source": "https://admissions.example/ug",
+      "catalog": [
+        {
+          "cn": "金融学",
+          "en": "Finance",
+          "lang": "en"
+        },
+        {
+          "cn": "国际商务",
+          "en": "International Business",
+          "lang": "en"
+        },
+        {
+          "cn": "建筑学",
+          "en": "Architecture",
+          "lang": "zh"
+        }
+      ],
+      "majors": {
+        "fin": {
+          "cn": "金融学",
+          "en": "Finance",
+          "lang": "en"
+        },
+        "ib": {
+          "cn": "国际商务",
+          "en": "International Business",
+          "lang": "en"
+        }
+      }
+    },
+    "course": {
+      "type": "course",
+      "label": "非学历汉语班",
+      "facts": {
+        "fee": {
+          "label": "费用",
+          "bd": "每学期 ¥3,500，住宿另付。"
+        },
+        "start": {
+          "label": "入学",
+          "bd": "可以零基础报名，按水平分班。"
+        }
+      }
+    }
+  },
+  "topics": {
+    "S": {
+      "project": "ug",
+      "pitch": "想用英语读商科？这两门专业学费都是每年 8,000 元，住宿另付。",
+      "student_question": "我想用英语读商科，一年要付多少学费？",
+      "angle": "用一年学费看能读什么",
+      "why": "学生可以直接对照专业和预算。",
+      "cover": "Business\nin *English*",
+      "cover_cn": "英授商科",
+      "cover_benefit": {
+        "en": "¥8,000 tuition per year",
+        "cn": "每学年学费 8,000 元"
+      },
+      "story": "城市与年学费 → 两个专业的课堂 → 住宿说明 → Mr.Su 建议与私信",
+      "duration": "约 23 秒",
+      "tip": "I’d compare *costs.*",
+      "tip_cn": "我会先比较开支。",
+      "keyword": "BUDGET"
+    },
+    "A": {
+      "project": "ug",
+      "pitch": "学金融还是国际商务？两门都能用英语读。",
+      "student_question": "金融和国际商务都能用英语读吗？",
+      "angle": "想学商科，该怎么选",
+      "why": "给还没定专业的同学一个选择。",
+      "cover": "Finance or\n*Business?*",
+      "cover_cn": "金融还是商务？",
+      "story": "城市 → 专业实景 → 语言证明 → 私信",
+      "duration": "约 23 秒",
+      "tip": "Start with your *goals.*",
+      "tip_cn": "先想好学习目标。",
+      "keyword": "MAJORS"
+    },
+    "B": {
+      "project": "course",
+      "pitch": "还不会说中文，也可以从零开始学一个学期。",
+      "student_question": "没学过中文，可以直接报名吗？",
+      "angle": "零基础汉语班",
+      "why": "与本科分开，单独讲零基础入学。",
+      "cover": "Start Chinese\n*from scratch*",
+      "cover_cn": "零基础学中文",
+      "story": "校园 → 分班与课堂 → Mr.Su 建议与私信",
+      "duration": "约 18 秒",
+      "tip": "Start by *speaking.*",
+      "tip_cn": "我建议先开口说。",
+      "keyword": "CHINESE"
+    }
+  }
+}

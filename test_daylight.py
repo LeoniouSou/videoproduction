@@ -1,0 +1,291 @@
+"""Offline checks for planning, proofs and feedback. No brand files or paid calls required."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import csv
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0,str(ROOT/"scripts"))
+from daylight_v4 import layout, library, performance, planning, review, story
+from daylight_v4.base import check, digest, fresh, read, sha, write
+from daylight_v4.layout import posters
+
+EXAMPLE = ROOT/"examples/daylight"
+
+
+class Daylight(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.brief = read(EXAMPLE/"brief.json")
+        self.design = read(EXAMPLE/"design.json")
+        self.degree = self.brief["projects"]["ug"]
+        self.topic = self.brief["topics"]["S"]
+
+    def select(self, codes="S"):
+        planning.select(self.brief,codes,self.root/"topics")
+        return self.root/"topics"/codes.split(",")[0]/"selected.json"
+
+    def job(self, path, design=None):
+        with patch.object(story,"asset",side_effect=lambda school,k,cover: {"id":k}):
+            return story.assemble(path,design or self.design)
+
+    def test_plan_and_choice(self):
+        self.topic["cover"] = "{count} business majors\nin *English*"
+        plan = planning.plan(self.brief)
+        self.assertIn("2 business majors in English",plan)
+        self.assertNotIn("{count}",plan)
+        self.assertNotIn("Architecture",plan)
+        self.assertEqual(planning.choose(self.brief,"按你的推荐做！"),["S"])
+        self.assertEqual(planning.choose(self.brief,"做 B、S、B"),["B","S"])
+        with self.assertRaises(ValueError):
+            planning.choose(self.brief,"封面可以")
+
+    def test_student_question_and_offer_stay_with_their_topic(self):
+        plan = planning.plan(self.brief)
+        card, other = plan.split("### A　", 1)
+        benefit = self.topic["cover_benefit"]
+        self.assertIn(self.topic["student_question"], card)
+        self.assertIn("Business in English · " + benefit["en"], card)
+        self.assertIn(benefit["cn"], card)
+        self.assertNotIn(benefit["en"], other)
+        job = self.job(self.select())
+        self.assertEqual(job["pages"][0]["en"][0], self.topic["cover"])
+        for caption in job["captions"].values():
+            self.assertNotIn(self.topic["student_question"], caption)
+            self.assertEqual(caption.count("¥8,000"), 1)
+        del benefit["cn"]
+        with self.assertRaisesRegex(ValueError, "封面卖点"):
+            planning.plan(self.brief)
+
+    def test_thumbnail_check_links_both_sizes_and_each_poster(self):
+        job = self.job(self.select())
+        job["topic"]["student_question"] = "A < B?"
+        html = review.thumbnail_check(job, 2)
+        self.assertIn("A &lt; B?", html)
+        for size in ("3x4", "9x16"):
+            self.assertIn(f'{size}/page-01.png', html)
+            for i in (1, 2):
+                self.assertIn(f'{size}/poster-{i:02d}.png', html)
+                self.assertIn(f'href="#f{len(job["pages"])+i}"', html)
+        del job["topic"]["student_question"], job["topic"]["cover_benefit"]
+        front = job["pages"][0]
+        front["composition"] = "blue_award"
+        front["en"][1:4] = ["¥20,000", "First-Year Scholarship", "For selected applicants"]
+        previous = review.thumbnail_check(job, 1)
+        front["en"][2:4] = ["*Scholarship*", "For the first year"]
+        revised = review.thumbnail_check(job, 1)
+        for suggestion in ("单独放大", "For selected applicants"):
+            self.assertIn(suggestion, previous)
+            self.assertNotIn(suggestion, revised)
+
+    def test_cover_themes_and_original_proof(self):
+        job = self.job(self.select())
+        front = job["pages"][0]
+        self.assertEqual(review.template_stamp(job), review.template_stamp())
+        with patch.object(review, "logo_for", return_value=EXAMPLE/"design.json"):
+            front["composition"] = "photo"
+            self.assertNotEqual(review.template_stamp(job), review.template_stamp())
+        with self.assertRaisesRegex(ValueError, "构图编号"):
+            layout.composition(dict(front, composition="other"))
+        with self.assertRaisesRegex(ValueError, "构图编号"):
+            layout.composition(dict(front, kind="detail"))
+
+    def test_cover_and_poster_share_content(self):
+        job = self.job(self.select())
+        group = posters(job)[0]
+        front = job["pages"][0]
+        with patch.object(layout.cover_layout, "photo", return_value="<figure></figure>"):
+            for name in layout.COMPOSITIONS:
+                front["composition"] = name
+                front["en"][0] = "Degree in China\n*Can I apply?*"
+                front["en"][1] = {"count": "2", "blue_award": "¥20,000"}.get(name, "Example")
+                cover = layout.html_page(job, front)
+                poster = layout.html_page(job, front, True, group)
+                self.assertIn(f'composition {name} first', cover)
+                self.assertIn(f'composition {name} print', poster)
+                self.assertIn("Can I apply?", cover)
+                for major in group["en"][1:]:
+                    self.assertIn(major, poster)
+                self.assertIn(job["topic"]["keyword"], poster)
+        front["composition"] = "count"
+        front["en"][1] = "9"
+        with self.assertRaisesRegex(ValueError, "专业数一致"):
+            layout.html_page(job, front)
+
+    def test_funding_cover_does_not_use_a_program_count_for_the_amount(self):
+        job = self.job(self.select())
+        front = job["pages"][0]
+        front["composition"] = "blue_award"
+        front["en"][1] = "3"
+        with self.assertRaisesRegex(ValueError, "奖学金额及币种"):
+            layout.html_page(job, front)
+
+    def test_conflict_is_scoped(self):
+        self.degree["facts"]["fee"].update(official="¥9,000",source="https://demo.example")
+        self.assertIn("待确认",planning.plan(self.brief))
+        loc = self.select("S,B")
+        with self.assertRaisesRegex(ValueError,"学费"):
+            planning.chosen(loc)
+        course = self.job(loc.parents[1]/"B/selected.json",read(EXAMPLE/"course.json"))
+        self.assertEqual(posters(course),[None])
+        self.assertIn("3,500",course["captions"]["short"])
+        self.assertNotIn("8,000",course["captions"]["full"])
+
+    def test_major_translation_and_language(self):
+        row = self.degree["majors"]["fin"]
+        row["en"]="Computer Science"
+        self.assertEqual(planning.major_status(row,self.degree),"待确认")
+        row.update(en="Finance",lang="zh")
+        self.assertEqual(planning.major_status(row,self.degree),"待确认")
+        row.update(confirmed=True)
+        with self.assertRaisesRegex(ValueError,"封面授课语言"):
+            self.job(self.select())
+
+    def test_major_pagination(self):
+        rows = [dict(key=str(i),cn=str(i),en=str(i),lang="en" if i<7 else "zh")
+                for i in range(11)]
+        result = list(story.pack_majors(rows,{r["key"]:r["key"] for r in rows},"UG","本科",4.8))
+        self.assertEqual([len(r["media"]) for r in result],[3,2,2,2,2])
+        self.assertEqual([r["lang"] for r in result],["en"]*3+["zh"]*2)
+        self.assertEqual([x for r in result for x in r["en"][1:]],[str(i) for i in range(11)])
+
+    def test_selection_is_immutable(self):
+        loc = self.select()
+        loc.write_text(loc.read_text("utf-8").replace("BUDGET","OTHER"),"utf-8")
+        with self.assertRaisesRegex(ValueError,"改动"):
+            planning.chosen(loc)
+        with self.assertRaisesRegex(ValueError,"已存在"):
+            self.select()
+
+    def test_missing_major_or_fact(self):
+        path = self.select()
+        with self.assertRaisesRegex(ValueError,"专业配图"):
+            self.job(path,dict(self.design,major_media={"fin":"one"}))
+        self.design["pages"][0]["facts"].remove("lang")
+        with self.assertRaisesRegex(ValueError,"招生依据"):
+            self.job(path)
+
+    def test_source_checks_and_exact_conditions(self):
+        self.degree["facts"]["fee"]["bd"] += "次年续评。"
+        loc = self.select()
+        def caption(value):
+            return self.job(loc,dict(self.design,short_copy=[value]))
+        self.assertIn("Year 2",caption("Year 2 is reviewed.")["captions"]["short"])
+        for invalid in ("¥2 tuition","¥6,800 per semester","Free tuition","Year 3",
+                        "Email me at example.com","Sample University","中文","@contact"):
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                caption(invalid)
+        self.design["pages"][0]["en"][1]="Per semester"
+        with self.assertRaisesRegex(ValueError,"必要限定"):
+            self.job(loc)
+
+    def test_public_setting_override(self):
+        self.brief["school"]["public"]=True
+        self.topic["public"]=False
+        self.assertFalse(self.job(self.select())["school"]["public"])
+
+    def test_proof_diff_and_total_frames(self):
+        loc = self.select()
+        job = self.job(loc)
+        self.assertEqual(job["total_frames"],684)
+        self.assertEqual(job["pages"][1]["en"][1:],["Finance","International Business"])
+        for text in job["captions"].values():
+            self.assertIn("Finance",text)
+            self.assertIn("DM me “BUDGET”",text)
+        self.design["version"]="v2"
+        extra = dict(self.design["pages"][1],key="extra",seconds=3.2)
+        self.design["pages"].insert(1,extra)
+        newer = self.job(loc)
+        diff = story.changes(newer,job)
+        self.assertEqual(newer["total_frames"],780)
+        self.assertTrue(any("第 3 页 新增" in x for x in diff))
+        self.assertTrue(any("沿用原第 3 页" in x for x in diff))
+
+    def test_approval_only_for_reviewed_material(self):
+        folder = self.root/"proof"
+        file = write(folder/"copy.md","preview")
+        job = dict(id="sample-batch-S-v1",brand={},template=review.template_stamp(),
+                   sources={},proof={"copy.md":sha(file)})
+        write(folder/"job.json",job)
+        write(folder/"review.sha256",digest(job))
+        with patch.object(review,"brand_hashes",return_value={}):
+            with self.assertRaisesRegex(ValueError,"等待用户"):
+                review.checked(folder,approved=True)
+            with self.assertRaisesRegex(ValueError,"版本不符"):
+                review.approve(folder,"wrong")
+            review.approve(folder,job["id"])
+            self.assertEqual(review.checked(folder,approved=True),job)
+            file.write_text("new content","utf-8")
+            with self.assertRaisesRegex(ValueError,"审稿文件变化"):
+                review.checked(folder,approved=True)
+            (folder/"job.json").write_text("{}","utf-8")
+            with self.assertRaisesRegex(ValueError,"数据已修改"):
+                review.checked(folder)
+
+    def test_library_dedup_privacy_and_hash(self):
+        from PIL import Image
+        Image.new("RGB",(20,30)).save(self.root/"pic.jpg")
+        row = dict(file="pic.jpg",publisher="demo",source="demo",campus="demo",
+                   scene="demo",cover=False,anonymous=False)
+        manifest = write(self.root/"media.json",dict(school="sample",items={"one":row,"two":row}))
+        with patch.object(library,"ROOT",self.root):
+            library.ingest(manifest)
+            library.ingest(manifest)
+            folder = library.library("sample")
+            self.assertEqual(len(library.inventory("sample")),2)
+            self.assertEqual(len(list((folder/"objects").iterdir())),1)
+            school = self.brief["school"]
+            with self.assertRaisesRegex(ValueError,"校徽"):
+                library.asset(school,"one")
+            school["public"]=True
+            with self.assertRaisesRegex(ValueError,"封面"):
+                library.asset(school,"one",True)
+            library.local(library.asset(school,"one")).write_bytes(b"broken")
+            with self.assertRaisesRegex(ValueError,"改动"):
+                library.asset(school,"two")
+
+    def test_abort_does_not_create_deliverable(self):
+        folder = self.root/"approved"
+        with self.assertRaises(ValueError):
+            with fresh(folder) as tmp:
+                write(tmp/"video.mp4","incomplete")
+                check(False,"failed check")
+        self.assertFalse(folder.exists())
+
+    def stats(self, *rows):
+        path = performance.template(self.root/"metrics.csv")
+        with path.open("a",encoding="utf-8",newline="") as f:
+            writer = csv.DictWriter(f,fieldnames=performance.FIELDS)
+            for row in rows:
+                writer.writerow(dict(dict(video_id="sample-1-S-v1",school="sample",project="ug",
+                                          angle="选专业",platform="测试",account="a",post_id="p",
+                                          posted_on="2026-01-01",window_h=24,views=200),**row))
+        return path
+
+    def test_feedback_snapshots(self):
+        path = self.stats(dict(dms=6,qualified=2,retention_3s_pct="20%"),
+                          dict(window_h=48),dict(post_id="q",views=0))
+        self.assertEqual(len(performance.collect([path,path])),3)
+        text = performance.report([path,path],self.root/"results.md").read_text("utf-8")
+        self.assertIn("33.33%",text)
+        self.assertIn("30 | 10 |",text)
+        self.assertIn("48 小时",text)
+        self.assertIsNone(performance.rate(2,0))
+        self.assertIsNone(performance.rate(None,8))
+        self.assertEqual(performance.rate(0,8),0)
+
+    def test_feedback_rejects_conflicting_counts(self):
+        with self.assertRaisesRegex(ValueError,"不同数据"):
+            performance.collect([self.stats(dict(views=200),dict(views=222))])
+
+    def test_invalid_inquiries(self):
+        with self.assertRaisesRegex(ValueError,"有效咨询"):
+            performance.collect([self.stats(dict(dms=4,qualified=5))])
+
+
+if __name__=="__main__":
+    unittest.main()

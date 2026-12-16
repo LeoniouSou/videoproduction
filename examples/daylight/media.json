@@ -1,0 +1,55 @@
+{
+  "school": "sample",
+  "items": {
+    "sky": {
+      "file": "stills/sky.jpg",
+      "scene": "城市全景",
+      "publisher": "演示发布单位",
+      "source": "https://admissions.example/media/sky",
+      "campus": "示例地点",
+      "rights": "占位，替换为已核对的真实素材及使用说明",
+      "cover": true,
+      "anonymous": true
+    },
+    "fin": {
+      "file": "stills/fin.jpg",
+      "scene": "金融课堂",
+      "publisher": "演示发布单位",
+      "source": "https://admissions.example/media/fin",
+      "campus": "示例地点",
+      "rights": "占位，替换为已核对的真实素材及使用说明",
+      "cover": false,
+      "anonymous": true
+    },
+    "ib": {
+      "file": "stills/ib.jpg",
+      "scene": "商务课堂",
+      "publisher": "演示发布单位",
+      "source": "https://admissions.example/media/ib",
+      "campus": "示例地点",
+      "rights": "占位，替换为已核对的真实素材及使用说明",
+      "cover": false,
+      "anonymous": true
+    },
+    "dorm": {
+      "file": "stills/dorm.jpg",
+      "scene": "宿舍楼",
+      "publisher": "演示发布单位",
+      "source": "https://admissions.example/media/dorm",
+      "campus": "示例地点",
+      "rights": "占位，替换为已核对的真实素材及使用说明",
+      "cover": false,
+      "anonymous": true
+    },
+    "class": {
+      "file": "stills/class.jpg",
+      "scene": "语言课堂",
+      "publisher": "演示发布单位",
+      "source": "https://admissions.example/media/class",
+      "campus": "示例地点",
+      "rights": "占位，替换为已核对的真实素材及使用说明",
+      "cover": false,
+      "anonymous": true
+    }
+  }
+}
