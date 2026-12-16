@@ -1,9 +1,12 @@
 {
   "batch": "demo01",
   "version": "v1",
+  "copy_version": "c1",
   "pages": [
     {
       "key": "front",
+      "purpose": "零基础能不能报名？一个学期学费多少？",
+      "visual": "校园全景和每学期费用",
       "kind": "cover",
       "seconds": 4.8,
       "tag": "Chinese classes",
@@ -32,6 +35,8 @@
     },
     {
       "key": "level",
+      "purpose": "不会说中文会不会跟不上课堂？",
+      "visual": "初级班的口语练习",
       "kind": "detail",
       "tag": "Classes",
       "tag_cn": "课堂",
@@ -54,6 +59,8 @@
     },
     {
       "key": "take",
+      "purpose": "怎样找到适合自己的班级？",
+      "visual": "同学练习对话，带出站内私信",
       "kind": "tip",
       "seconds": 4.8,
       "tag": "Mr.Su",

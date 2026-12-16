@@ -4,6 +4,25 @@ import unicodedata
 from .base import check, digest, fresh, pairs, read, require, slug, write
 
 LANGUAGES = {"en": ("英语", "English"), "zh": ("汉语", "Chinese")}
+WEIGHTS = {"benefit": 25, "difference": 20, "evidence": 20,
+           "concerns": 15, "insight": 10, "dm": 10}
+
+
+def readiness(topic):
+    """Apply the editor's rubric. Never infer enrollment facts or quality from word counts."""
+    data = topic.get("assessment")
+    if not data:
+        return "缺少访谈后的内部评估，请先梳理已有卖点和学生顾虑"
+    check(isinstance(data, dict), "请按六个维度评估选题")
+    for key, limit in WEIGHTS.items():
+        check(type(data.get(key)) is int and 0 <= data[key] <= limit,
+              f"内部评估 {key} 应为 0 至 {limit} 的整数")
+    total = sum(data[k] for k in WEIGHTS)
+    if total >= 80:
+        return ""
+    require(data, "gap", "question")
+    advice = "暂缓制作，建议换角度" if total < 60 else "需要补充信息"
+    return f"{advice}。{data['gap']} {data['question']}"
 
 
 def normal(x):
@@ -54,7 +73,15 @@ def review_item(brief, code):
     p = brief["projects"][topic["project"]]
     ids = topic.get("uses", list(p["facts"]))
     check(ids and set(ids)<=p["facts"].keys(), f"{code} 缺少本项目招生依据")
-    conflicts = [p["facts"][k]["label"] for k in ids if fact(p["facts"][k])[0] == "待确认"]
+    conflicts = []
+    for key in ids:
+        row = p["facts"][key]
+        status, detail = fact(row)
+        if status == "待确认":
+            conflicts.append(f"{row['label']}待确认。{detail}")
+    issue = readiness(topic)
+    if issue:
+        conflicts.append(issue)
     selected = topic.get("majors", list(p.get("majors", {})))
     check(len(selected) == len(set(selected)), f"{code} 选了重复的专业编号")
     majors = [dict(p["majors"][k], key=slug(k)) for k in selected]
@@ -85,21 +112,21 @@ def validate(brief):
         for _, m in pairs(p.get("majors", {})):
             major_status(m, p)
     for code, t in pairs(brief["topics"]):
-        require(t, "project", "pitch", "why", "cover", "cover_cn", "story", "tip",
-                "tip_cn", "keyword", "angle")
-        if "student_question" in t:
-            q = t["student_question"]
-            check(isinstance(q, str) and q.strip(), f"{code} 学生问题请用一句话表达")
+        check(re.fullmatch(r"[A-Z][A-Z0-9]*", code), f"选题编号请用大写英文 {code}")
+        require(t, "project")
+        check(t["project"] in brief["projects"], f"{code} 项目不存在")
+        school_for(brief, t)
+        if review_item(brief, code)[3]:
+            continue  # No need to invent a cover, recommendation or CTA to request missing facts.
+        require(t, "pitch", "why", "cover", "cover_cn", "story", "tip",
+                "tip_cn", "keyword", "angle", "student_question")
+        check(isinstance(t["student_question"], str), f"{code} 学生问题请用一句话表达")
         if "cover_benefit" in t:
             benefit = t["cover_benefit"]
             check(isinstance(benefit, dict) and all(isinstance(benefit.get(k), str) and benefit[k].strip()
                                                     for k in ("en", "cn")),
                   f"{code} 请补齐封面卖点的英文和中文对照")
-        check(re.fullmatch(r"[A-Z][A-Z0-9]*", code), f"选题编号请用大写英文 {code}")
         check(re.fullmatch(r"[A-Za-z0-9_-]{1,22}", t["keyword"]), "请用简短的站内私信关键词")
-        check(t["project"] in brief["projects"], f"{code} 项目不存在")
-        school_for(brief, t)
-        review_item(brief, code)
 
 
 def cta(t):
@@ -121,12 +148,19 @@ def cover_line(topic, count, lang):
 def plan(brief):
     validate(brief)
     s, topics = brief["school"], brief["topics"]
-    rows = [f"# {s['name']} · 选题确认", "",
-            "**主推 S**　" + topics["S"]["pitch"], "", topics["S"]["why"], "",
-            "**Mr.Su 原话**　" + (brief.get("opinion") or "未提供，以下推荐语为拟稿"), "",
-            f"城市　{s['city']}　｜　默认{'可公开校名' if s.get('public') else '隐藏校名'}", ""]
+    order = ["S", *[c for c in topics if c != "S"]]
+    items = {c: review_item(brief, c) for c in order}
+    ready = [c for c in order if not items[c][3]]
+    alerts = [f"- {c}　{'、'.join(items[c][3])}" for c in order if c not in ready]
+    if not ready:
+        return "\n".join([f"# {s['name']} · BD 访谈", "",
+                          "目前的信息还不足以策划一条有竞争力的招生视频。", "", *alerts])
+    rows = [f"# {s['name']} · 选题确认", ""]
+    if "S" in ready:
+        rows.extend(["**主推 S**　" + topics["S"]["pitch"], "", topics["S"]["why"], ""])
+    rows.extend(["**Mr.Su 原话**　" + (brief.get("opinion") or "未提供，以下推荐语为拟稿"), "",
+                 f"城市　{s['city']}　｜　默认{'可公开校名' if s.get('public') else '隐藏校名'}", ""])
     intro_end = len(rows)
-    alerts = []
     for name, p in brief["projects"].items():
         rows.extend([f"## {p['label']} · {p.get('intake') or '入学季未指定'}", "",
                      "| 事项 | BD | 公开资料 | 状态 | 采用内容或疑点 |",
@@ -146,13 +180,10 @@ def plan(brief):
             if p.get("catalog"):
                 rows.extend(["", f"[校方目录]({p['catalog_source']}) 仅供对照。校方名单不自动进入本批推广。"])
             rows.append("")
-    order = ["S", *[c for c in topics if c != "S"]]
     rows.extend(["## 选题总览", "", "| 编号 | 项目 | 角度 | 推荐理由 |", "|---|---|---|---|"])
     cards = []
-    for code in order:
-        p, t, majors, issues = review_item(brief, code)
-        if issues:
-            alerts.append(f"- {code}　{'、'.join(issues)}")
+    for code in ready:
+        p, t, majors, _ = items[code]
         rows.append(f"| {'★ ' if code=='S' else ''}{code} | {cell(p['label'])} | {cell(t['angle'])} | {cell(t['why'])} |")
         title, title_cn = (cover_line(t, len(majors), lang) for lang in ("en", "cn"))
         visibility = "公开校名" if school_for(brief,t)["public"] else "隐藏校名"
@@ -167,9 +198,9 @@ def plan(brief):
                       f"- 预计时长　{t.get('duration', '按页数与可读性调整')}",
                       f"- Mr.Su 拟用推荐语　{t['tip']}　{t['tip_cn']}",
                       f"- 站内私信　{cta(t)}", ""])
-    return "\n".join(rows[:intro_end] + (["**只需核对以下差异**", *alerts, ""] if alerts else []) +
+    return "\n".join(rows[:intro_end] + (["**待补充的选题**", *alerts, ""] if alerts else []) +
                      rows[intro_end:] + [""] + cards +
-                     ["回复“按你的推荐做”选择 S，或直接说编号。选题后只做静态设计，完整设计确认后再出片。"])
+                     ["回复选题编号。选定后先审中英文文案，文案通过再做设计，完整设计通过再出片。"])
 
 
 def choose(brief, codes):
@@ -178,7 +209,9 @@ def choose(brief, codes):
     if raw in ("按你的推荐做", "按推荐做", "推荐", "按你的推荐", "按推荐"):
         return ["S"]
     if raw in ("全部做", "全部", "all"):
-        return list(brief["topics"])
+        ready = [c for c in brief["topics"] if not review_item(brief, c)[3]]
+        check(ready, "没有可选题目，请先补充 BD 访谈或核对招生信息")
+        return ready
     selected = re.split(r"[,，、\s]+", raw.removeprefix("做").strip().upper())
     check(all(k in brief["topics"] for k in selected), "请按已选编号执行，例如 S,A")
     return list(dict.fromkeys(selected))

@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import json
 import sys
-from daylight_v4 import library, performance, planning, review
+from daylight_v4 import copydesk, library, performance, planning, review
 from daylight_v4.base import ROOT, check, read, write
 
 
@@ -20,7 +20,7 @@ def doctor():
 
 
 def main():
-    parser = ArgumentParser(description="Mr.Su · Daylight V4 招生动态海报")
+    parser = ArgumentParser(description="Mr.Su · 招生选题、动态海报和真人口播稿")
     commands = parser.add_subparsers(dest="cmd",required=True)
 
     def command(name, description, *fields):
@@ -31,7 +31,10 @@ def main():
 
     command("doctor","检查本机品牌素材、浏览器和 FFmpeg")
     command("plan","生成选题总览、专业表和简短策划卡","brief","target")
-    command("select","根据用户的第一轮决定保存所选编号","brief","codes","folder")
+    command("select","根据用户的选题决定保存所选编号","brief","codes","folder")
+    command("draft","仅输出双语文字稿，支持动态海报和真人口播","selection","script")
+    command("approve-copy","仅按用户明确确认登记对应的文案版本","folder","id")
+    command("check-speech","离线核对制作计划和已通过的英文口播","plan")
     command("assets","检索该校的本地素材清单","school")
     command("ingest","归档本校的实景照片及原片","manifest")
     p = command("review","生成实际封面、分镜和英文文案","selection","design")
@@ -50,7 +53,14 @@ def main():
     elif a.cmd=="select":
         for code in planning.select(read(a.brief),a.codes,a.folder):
             file = a.folder/code/"selected.json"
-            print(file,"、".join(read(file)["issues"]) or "可开始排版")
+            print(file,"、".join(read(file)["issues"]) or "可写纯文字稿，确认文案后再制作")
+    elif a.cmd=="draft":
+        folder = copydesk.draft(a.selection, read(a.script))
+        print(read(folder/"record.json")["id"], folder/"copy.md")
+    elif a.cmd=="approve-copy":
+        print("已记录文案确认",copydesk.approve(a.folder,a.id))
+    elif a.cmd=="check-speech":
+        print("口播原文校验通过",copydesk.approved_speech(read(a.plan),a.plan.parent))
     elif a.cmd=="assets":
         print(json.dumps(library.inventory(a.school),ensure_ascii=False,indent=2))
     elif a.cmd=="ingest":

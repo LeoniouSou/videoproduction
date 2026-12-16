@@ -4,17 +4,22 @@
 
 ## 新学校怎么开始
 
+先做[BD 访谈](references/bd-interview.md)。助手查官网，按你讲过的内容一次追问一个关键点。信息足够就直接给选题。资料偏弱时会告诉你缺什么、为什么重要，必要时建议换个角度。旧版图文指南仅供看样例，步骤以本页为准。
+
 给我**学校名和内部 BD 卖点**，可以直接说、贴聊天截图或发简章。你对学校的个人判断也可以一起说。整理资料、核对官网、找图、写文案、排版和导出由助手完成。
 
 | 你参与的时点 | 会收到什么 | 可以这样回复 |
 | --- | --- | --- |
 | 第一次选题 | 主推 S 和理由、需要核对的差异、本批专业与授课语言、矩阵选题卡，每题一个英文封面 | “按你的推荐做”或“做 S、A，A 隐藏校名” |
-| 第二次审稿 | 实际封面、双画幅逐页静态设计、中英文对照、海报和英文发布文案。修订时先看改动页 | “全部通过”或“S 通过，A 第 3 页换宿舍图” |
+| 第二次审文字 | 海报逐页英文、中文对照、拟用画面和预计时长。口播另给英文提词稿、中文对照和试读提示 | “S 海报文案通过，口播第三段再改一下” |
+| 第三次审设计（动态海报） | 实际封面、双画幅逐页静态设计、中英文对照、海报和英文发布文案。修订时先看改动页 | “全部通过”或“S 通过，A 第 3 页换宿舍图” |
 
-已经通过的版本直接生成英文无配音视频、封面、海报、发布文案和本地播放页。待修改的版本保留旧稿，不会自动发布。发布后发后台截图即可比较不同账号和选题的表现。
+选题通过只写稿。文案通过后按需制作。完整设计通过的海报才生成英文无配音视频、封面、海报、发布文案和本地播放页。待修改的版本保留旧稿，不会自动发布。发布后发后台截图即可比较不同账号和选题的表现。
+
+需要口播可以直接说「用刚才的 S 再给我一版真人口播，只要稿子」。同一次访谈分别写两种文案，分别确认。只要稿件就不生成页面、不消耗配音额度。
 
 - [Skill 入口](SKILL.md) · [策划与审稿标准](references/daylight.md) · [制作命令和复盘表](references/daylight-tools.md)
-- [项目输入示例](examples/daylight/brief.json) · [学历设计](examples/daylight/design.json) · [语言班设计](examples/daylight/course.json) · [素材清单](examples/daylight/media.json)
+- [项目输入示例](examples/daylight/brief.json) · [学历设计](examples/daylight/design.json) · [语言班设计](examples/daylight/course.json) · [真人口播](examples/daylight/speech.json) · [素材清单](examples/daylight/media.json)
 
 ## Daylight V4 制作环境
 
@@ -24,6 +29,14 @@
 .\.venv\Scripts\python.exe -m pip install -r requirements-daylight.txt
 .\.venv\Scripts\python.exe scripts/daylight.py doctor
 .\.venv\Scripts\python.exe scripts/daylight.py plan examples/daylight/brief.json work/sample/demo01/topics.md
+```
+
+选定虚构样例 S 后，可用标准库离线生成两份文字稿，无需运行 `doctor` 或安装制作依赖。正式任务分阶段执行，详见[文案审核命令](references/daylight-tools.md#第二轮--只审文字)。
+
+```powershell
+python scripts/daylight.py select examples/daylight/brief.json S work/sample/demo01/selected
+python scripts/daylight.py draft work/sample/demo01/selected/S/selected.json examples/daylight/design.json
+python scripts/daylight.py draft work/sample/demo01/selected/S/selected.json examples/daylight/speech.json
 ```
 
 品牌原件在制作电脑上，路径及替换方法见[本地制作工具](references/daylight-tools.md)。示例采用虚构数据，选题可离线运行，无需品牌文件。若复跑请换新输出路径。学校原片、内部资料和交付包均保存在本机。下方命令用于用户明确要求的长口播。
@@ -49,7 +62,7 @@ docker run --rm -v "${PWD}/output:/video/output" mrsu-v5
 
 ## 指定新学校长口播
 
-明确指定长口播或 V11 风格。把整个目录交给能读写文件、联网、运行 Python 的 Agent。让它阅读 SKILL.md，给它学校名、BD 口径、目标入学季。每所学校独立存到 work/学校代号/版本。示例中金额、日期、申请条件和镜头只用于复跑。不要把旧学校的内容复制到新项目。
+明确指定长口播或 V11 风格。新项目先完成访谈、选题、口播文字确认，制作计划用 `copy_folder` 引用批准的口播稿。把整个目录交给能读写文件、联网、运行 Python 的 Agent。让它阅读 SKILL.md，给它学校名、BD 口径、目标入学季。每所学校独立存到 work/学校代号/版本。示例中金额、日期、申请条件和镜头只用于复跑。不要把旧学校的内容复制到新项目。
 
 输出包含视频、配音、SRT、封面、申请速览、发布文案、来源清单、质检记录和镜头联系表。preview 不需要配音。render 需要已对齐的旁白。发布前还需人工或 Agent 复核校名发音、实际画面和录取口径。没有自动发布功能。
 

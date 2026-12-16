@@ -6,7 +6,8 @@ from .base import HERE, RATIOS, FPS, check, digest, fresh, read, sha, write
 from .layout import WEB, COVERS, composition, logo_for, open_page, posters, web
 from .library import browser, brand, brand_hashes, asset
 from .planning import fact
-from .story import assemble, changes, clean
+from .story import changes, clean
+from .copydesk import approved_design, merge_major_into_cover
 
 
 def template_stamp(job=None):
@@ -153,8 +154,8 @@ def sheet(folder, job, delta):
 
 
 def preview(selection, design_path, previous=None):
+    job = approved_design(selection, read(design_path))
     from playwright.sync_api import sync_playwright
-    job = assemble(selection, read(design_path))
     job.update(brand=brand_hashes(), template=template_stamp(job))
     folder = selection.parent / job["version"]
     old = read(previous / "job.json") if previous else None

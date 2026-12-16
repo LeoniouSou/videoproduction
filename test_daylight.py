@@ -153,6 +153,34 @@ class Daylight(unittest.TestCase):
         self.assertEqual([r["lang"] for r in result],["en"]*3+["zh"]*2)
         self.assertEqual([x for r in result for x in r["en"][1:]],[str(i) for i in range(11)])
 
+    def test_single_major_in_cover_preserves_captions_and_timing(self):
+        self.topic.update(majors=["fin"], cover="Finance in *English*")
+        self.design["major_media"] = {"fin":"fin"}
+        job = self.job(self.select())
+        card = job["pages"][1]
+        total = job["total_frames"]
+        review.merge_major_into_cover(job)
+        self.assertEqual([p["kind"] for p in job["pages"]], ["cover","fees","tip","brand"])
+        self.assertEqual(job["total_frames"], total - (card["end"] - card["start"]))
+        for first, second in zip(job["pages"], job["pages"][1:]):
+            self.assertEqual(first["end"], second["start"])
+        self.assertEqual(job["pages"][-1]["end"], job["total_frames"])
+        self.assertEqual(posters(job), [None])
+        for caption in job["captions"].values():
+            self.assertIn("• Finance", caption)
+
+    def test_major_merge_requires_single_named_program_and_language(self):
+        job = self.job(self.select())
+        with self.assertRaisesRegex(ValueError, "单专业"):
+            review.merge_major_into_cover(job)
+        job["majors"] = job["majors"][:1]
+        job["pages"][1]["en"] = job["pages"][1]["en"][:2]
+        with self.assertRaisesRegex(ValueError, "专业全名"):
+            review.merge_major_into_cover(job)
+        job["pages"][0]["en"] = ["Finance"]
+        with self.assertRaisesRegex(ValueError, "授课语言"):
+            review.merge_major_into_cover(job)
+
     def test_selection_is_immutable(self):
         loc = self.select()
         loc.write_text(loc.read_text("utf-8").replace("BUDGET","OTHER"),"utf-8")

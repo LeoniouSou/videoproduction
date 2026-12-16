@@ -7,6 +7,10 @@ from .base import ROOT, check, pairs, read, require, sha, slug, within, write
 IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 MOVIE = {".mp4", ".mov", ".webm"}
 
+# A script can reserve a visual slot before a photo exists. This token is never
+# serialized and cannot be supplied as an asset ID by a JSON design file.
+PLANNED_SHOT = object()
+
 
 def library(school):
     return within(ROOT / "work" / slug(school) / "library", ROOT / "work")
@@ -69,6 +73,8 @@ def local(row, clip=False):
 
 
 def asset(school, key, cover=False):
+    if key is PLANNED_SHOT:
+        return None
     sid = school["id"]
     row = read(within(library(sid) / f"{slug(key)}.json", library(sid)))
     check(row["school"] == sid and row["id"] == key, f"素材归属错误 {key}")

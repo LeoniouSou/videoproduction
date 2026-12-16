@@ -1,6 +1,7 @@
 {
   "batch": "demo01",
   "version": "v1",
+  "copy_version": "c1",
   "major_media": {
     "fin": "fin",
     "ib": "ib"
@@ -8,6 +9,8 @@
   "pages": [
     {
       "key": "front",
+      "purpose": "想用英语读商科，每年学费是多少？",
+      "visual": "无人校园全景，突出年学费及授课语言",
       "kind": "cover",
       "seconds": 4.8,
       "tag": "Bachelor’s degree",
@@ -36,6 +39,8 @@
     },
     {
       "key": "housing",
+      "purpose": "还要额外准备哪笔钱？",
+      "visual": "学生公寓的书桌和床位",
       "kind": "fees",
       "seconds": 4.8,
       "tag": "Housing",
@@ -59,6 +64,8 @@
     },
     {
       "key": "take",
+      "purpose": "预算有限时，Mr.Su 建议先算哪两笔支出？",
+      "visual": "校园生活场景，Mr.Su 小头像和私信关键词",
       "kind": "tip",
       "seconds": 4.8,
       "tag": "Mr.Su",
@@ -67,11 +74,11 @@
         "class"
       ],
       "en": [
-        "Add housing to your tuition budget.",
+        "I’d add rent before comparing schools.",
         "Want the fee breakdown?"
       ],
       "cn": [
-        "做预算时，别忘了把住宿费也算上。",
+        "我会把住宿费算进去再比较学校。",
         "想看详细费用吗？"
       ]
     }

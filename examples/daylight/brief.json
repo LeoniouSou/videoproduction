@@ -78,6 +78,7 @@
   "topics": {
     "S": {
       "project": "ug",
+      "assessment": {"benefit": 23, "difference": 16, "evidence": 19, "concerns": 13, "insight": 9, "dm": 9},
       "pitch": "想用英语读商科？这两门专业学费都是每年 8,000 元，住宿另付。",
       "student_question": "我想用英语读商科，一年要付多少学费？",
       "angle": "用一年学费看能读什么",
@@ -96,6 +97,7 @@
     },
     "A": {
       "project": "ug",
+      "assessment": {"benefit": 20, "difference": 15, "evidence": 19, "concerns": 12, "insight": 7, "dm": 8},
       "pitch": "学金融还是国际商务？两门都能用英语读。",
       "student_question": "金融和国际商务都能用英语读吗？",
       "angle": "想学商科，该怎么选",
@@ -110,6 +112,7 @@
     },
     "B": {
       "project": "course",
+      "assessment": {"benefit": 22, "difference": 15, "evidence": 18, "concerns": 13, "insight": 8, "dm": 8},
       "pitch": "还不会说中文，也可以从零开始学一个学期。",
       "student_question": "没学过中文，可以直接报名吗？",
       "angle": "零基础汉语班",

@@ -3,8 +3,32 @@ import json,sys,unittest,tempfile,shutil
 from pathlib import Path
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root/'scripts'))
-from prepare import build,produce
+from prepare import build,produce,speak
+from unittest.mock import patch
+from daylight_v4 import copydesk,planning
+from daylight_v4.base import read
 example=root/'examples'/'zstu'
+
+class SpeechApproval(unittest.TestCase):
+ def test_unapproved_speech_never_calls_paid_service(self):
+  sample=root/'examples'/'daylight'
+  with tempfile.TemporaryDirectory() as tmp, patch('urllib.request.urlopen') as network:
+   d=Path(tmp)
+   planning.select(read(sample/'brief.json'),'S',d/'selected')
+   plan=read(sample/'speech.json')
+   folder=copydesk.draft(d/'selected/S/selected.json',plan)
+   with self.assertRaisesRegex(ValueError,'copy_folder'):
+    speak(plan,d)
+   plan['copy_folder']=str(folder.relative_to(d))
+   with self.assertRaisesRegex(ValueError,'等待用户'):
+    speak(plan,d)
+   copydesk.approve(folder,'sample-demo01-S-speech-c1')
+   plan['beats'][0]['text']+=' Extra claim.'
+   with self.assertRaisesRegex(ValueError,'句序'):
+    speak(plan,d)
+   network.assert_not_called()
+   self.assertFalse((d/'raw.mp3').exists())
+
 class Pipeline(unittest.TestCase):
  def setUp(self):
   tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)

@@ -1,10 +1,10 @@
 # Daylight V4 本地制作工具
 
-这些是助手的操作说明。用户只需提供学校名和 BD 卖点，选择方向后再审核静态设计。对话、检索和事实判断由助手完成。命令读写本地文件，不抓取官网，不推断用户授权，不登录平台。
+这些是助手的操作说明。用户只需提供学校名和 BD 卖点，先选题，再审文案，需要出片的海报最后审静态设计。对话、检索和事实判断由助手完成。命令读写本地文件，不抓取官网，不推断用户授权，不登录平台。
 
 ## 运行环境
 
-在仓库根目录使用 Python 3.12。安装 `python -m pip install -r requirements-daylight.txt`。优先复用本机 Chrome 或 Edge，若没有浏览器运行 `python -m playwright install chromium`。执行 `python scripts/daylight.py doctor` 核对品牌目录及渲染环境。无需语音服务。
+在仓库根目录使用 Python 3.12。选题、纯文字稿和文案确认只需标准库。制作动态海报时安装 `python -m pip install -r requirements-daylight.txt`。优先复用本机 Chrome 或 Edge，若没有浏览器运行 `python -m playwright install chromium`。执行 `python scripts/daylight.py doctor` 核对品牌目录及渲染环境。无需语音服务。
 
 | 可选环境变量 | 默认位置或内容 |
 | --- | --- |
@@ -14,9 +14,15 @@
 | MRSU_CHROME | 本机 Chrome 或 Chromium 可执行文件 |
 | FFMPEG | 系统 FFmpeg，未安装时读取 imageio-ffmpeg |
 
-品牌原件不随仓库分发。缺少这些文件时可照常选题、整理素材、做复盘。不要换用陌生音乐、人物或字体。各校每批使用全新 `work/<school>/<batch>/`，仅 `work/<school>/library/` 跨批复用。用英文、数字、短横线和下划线命名。以下路径是示例，实际制作更换学校和批次。命令按用户所处阶段逐条执行，禁止把两次确认串成一键批准。
+品牌原件不随仓库分发。缺少这些文件时可照常选题、写稿、整理素材、做复盘。不要换用陌生音乐、人物或字体。各校每批使用全新 `work/<school>/<batch>/`，仅 `work/<school>/library/` 跨批复用。用英文、数字、短横线和下划线命名。以下路径是示例，实际制作更换学校和批次。命令按用户所处阶段逐条执行，逐项按真实回复记录选题、文字和设计决定，禁止一键批准。
 
 ## 第一轮 · 口述到选题
+
+先做[自适应访谈](bd-interview.md)，每题记录 `assessment` 六项整数分数。未满 80 分时加 `gap`、`question`，例如下方的待补题。可只填项目与评估，无需提前编标题。助手整理数据，命令只校验分数范围、选题依据和未决项。未就绪的题不出题卡，选“全部”只含可用题。旧底稿准备新稿时先补评估，原审稿与成片保留。
+
+```json
+{"project":"ug","assessment":{"benefit":20,"difference":14,"evidence":10,"concerns":8,"insight":9,"dm":8,"gap":"不清楚第一笔应缴金额，无法判断入学预算。","question":"这笔奖是直接抵扣，还是先交后发？"}}
+```
 
 参照 [brief.json](../examples/daylight/brief.json) 由助手建立 UTF-8 数据。示例中的机构、金额与 .example 链接均为测试占位，不能当作实际招生资料。每次将用户原话、核对结果和已确定决定留在本批目录。以资料为准，不复制上一学校的数字或专业。
 
@@ -26,7 +32,7 @@
 - 独立查阅学校国际招生原文和当期表格后，可将同义表述归一，原话保存在底稿。两栏实质不同或含 `question` 时列入待确认。已有明确决定才填 `confirmed` 作为最终口径，保留原始差异。用可选的 `must_show` 写必须同页出现的英文短语，用 `forbid` 拦截错误承诺。只验证明确写出的文字，语义仍由助手核对。
 - 学历项目将校方完整行放在 `catalog`，引用 `catalog_source`，本批名单放在 `majors`。逐行记录 `cn`、`en`、`lang`（en 或 zh），`note` 写科目及条件。中英文名和语言三项共同匹配。目录缺失且只有可靠 BD 来源时才使用 `bd_only: true`。用户已明确确认的本批差异用 `confirmed: true` 并在备注写根据。不同专业政策不同则拆项目，不把某一专业的 CSCA 科目套给全校。
 - `topics` 必含 S。选题指定项目 `project`，可用 `uses` 和 `majors` 仅引用该项目下本条适用的事实和专业编号。不写则使用该项目全部。为每题写 `pitch`、`why`、`angle`、`story`、`duration`、`tip`、`tip_cn` 和站内私信 `keyword`。
-- 由助手按[学生关心什么](daylight.md#学生关心什么)填写 `student_question`，用学生口吻写一句中文问题。标题写在 `cover` 与 `cover_cn`，`*文字*` 表示强调，确需提专业数时用 `{count}`。主卖点另排时用 `cover_benefit` 的 `en`、`cn` 写出英文及中文意思，金额要带币种、款项性质和适用周期。标题已表达完整时省略此项。这两项供内部选题和审稿使用，兼容旧底稿，不让用户填表。
+- 由助手按[学生关心什么](daylight.md#学生关心什么)填写 `student_question`，用学生口吻写一句中文问题。标题写在 `cover` 与 `cover_cn`，`*文字*` 表示强调，确需提专业数时用 `{count}`。主卖点另排时用 `cover_benefit` 的 `en`、`cn` 写出英文及中文意思，金额要带币种、款项性质和适用周期。标题已表达完整时省略此项。这些信息供内部选题和审稿使用，不让用户填表。
 
 ```powershell
 python scripts/daylight.py plan work/sample/demo01/brief.json work/sample/demo01/topics.md
@@ -38,7 +44,30 @@ python scripts/daylight.py plan work/sample/demo01/brief.json work/sample/demo01
 python scripts/daylight.py select work/sample/demo01/brief.json "按你的推荐做" work/sample/demo01/selected
 ```
 
-## 第二轮 · 素材与实际审稿
+## 第二轮 · 只审文字
+
+选题已确定才写完整稿。同题可任选一种，也可各写一份。用 `batch` 标记批次，`copy_version` 从 `c1` 开始。以下例子假设已选 S。
+
+- 海报默认 `mode` 为 `poster`，参照 [design.json](../examples/daylight/design.json) 写文字。手写页带 `purpose`（解决什么问题）、`visual`（拟用画面）、`seconds`、中英文与依据。此时可省 `version`、`major_media` 和每页 `media`。脚本自动带出专业、私信、固定片尾和发布文案。专业并入封面时从文案阶段起就写 `major_on_cover`。
+- 口播写 `"mode":"speech"`，参照 [speech.json](../examples/daylight/speech.json)。每段 `beats` 含 `text`、`cn`、`bd` 依据编号数组，纯衔接可留空数组。所有段落合计应覆盖所选依据。用 `delivery` 给出节奏和镜头建议。私信关键词与题卡一致。数字、限定和禁用语作初筛，逐段人工复核归属和语义。
+
+```powershell
+python scripts/daylight.py draft work/sample/demo01/selected/S/selected.json examples/daylight/design.json
+python scripts/daylight.py draft work/sample/demo01/selected/S/selected.json examples/daylight/speech.json
+```
+
+交付对应目录的 `copy.md`，口播另有纯英文 `speech.txt`。停下等用户对具体文字版本表态。只写稿的任务到此结束。局部修改时沿用其他段落，用 `c2` 等新编号。下列命令是两个独立示例，只有用户明确通过对应稿件才可登记。
+
+```powershell
+python scripts/daylight.py approve-copy work/sample/demo01/selected/S/poster-c1 sample-demo01-S-poster-c1
+python scripts/daylight.py approve-copy work/sample/demo01/selected/S/speech-c1 sample-demo01-S-speech-c1
+```
+
+**口播制作分支**　用户确认该口播并要求继续制作时，按 [V11 执行步骤](../SKILL.md#执行) 准备 `plan.json`。写入相对于该文件的 `"copy_folder":"selected/S/speech-c1"`。沿用已审的关键词、英文用词和句序，允许把长段拆成短句。为各段补齐镜头、时间与其他制作字段。调用语音服务前先运行 `python scripts/daylight.py check-speech work/sample/demo01/plan.json` 离线核对记录。新付费配音命令要求通过口播稿校验。既有录音示例仍可复跑。口播无需海报设计审核。
+
+## 第三轮 · 素材与实际审稿
+
+仅对文案已通过且需要继续制作的海报执行。复用同一 `copy_version` 和文字，补充实际素材与设计版本号。纯版式可换 `v2`，改中英文、专业、私信或发布文案应先更新文字版本并确认。
 
 在 `kind: cover` 的页面内可选 `composition`。省略时沿用经典信息卡。下列构图均从选题的 `cover` 取标题，另外填写五条 `en` 和一一对应的 `cn`。封面、首帧与海报复用同一构图和素材。
 
@@ -49,7 +78,7 @@ python scripts/daylight.py select work/sample/demo01/brief.json "按你的推荐
 | `count` | 只在选题主打选择数量时使用 | 专业数量、专业类别、适用批次、具体专业、补充条件 |
 | `photo` | 第一行项目名，换行后写主问题，可在重点词上加星号 | 行动动词、短语续句、申请限定、授课语言、补充条件 |
 
-**以英授工科的首年奖学金为例。** 假定本批已核实金额，题卡可写 `"cover": "Engineering\n*in English*"` 和 `"cover_benefit": {"en": "¥20,000 Scholarship for the first year", "cn": "首年 2 万元奖学金"}`。第二轮把同一卖点排进实际封面，`cover_benefit` 不会自动替代设计字段。下列数字只演示排版。
+**以英授工科的首年奖学金为例。** 假定本批已核实金额，题卡可写 `"cover": "Engineering\n*in English*"` 和 `"cover_benefit": {"en": "¥20,000 Scholarship for the first year", "cn": "首年 2 万元奖学金"}`。第三轮把同一卖点排进实际封面，`cover_benefit` 不会自动替代设计字段。下列数字只演示排版。
 
 ```json
 {
@@ -81,7 +110,7 @@ python scripts/daylight.py ingest work/sample/demo01/media.json
 | kind | 文案填写顺序，英文与中文逐项对应 | 配图 |
 | --- | --- | --- |
 | cover | 核心数字或短词、名称、限定、条件标题、说明。可再加一组标题与说明。主标题自动取自所选题卡 | 一张无人实景 |
-| 自动专业页 | 在 `major_media` 用本批每个专业的编号映射实景。按语言分屏，每页一至三个，同步海报和发布文案 | 每专业一张 |
+| 自动专业页 | 在 `major_media` 用本批每个专业的编号映射实景。按语言分屏，每页一至三个。仅有一个专业且首帧已写清专业全名、简称和授课语言时，在设计顶层用 `"major_on_cover": true` 合并重复的专业页。保留 `major_media`，将该实景用在有新信息的正文页。检查海报和发布文案 | 每专业一张 |
 | detail / fees / requirements | 学生问题、简短答案、补充说明 | 一张相关实景 |
 | campus | 同上，用多场景说明校园体验 | 三张本校实景 |
 | tip | 推荐理由、行动问句。自动带出所选英文意见和私信指令 | 一张实景，建议页自动带头像 |
@@ -93,7 +122,7 @@ python scripts/daylight.py ingest work/sample/demo01/media.json
 python scripts/daylight.py review work/sample/demo01/selected/S/selected.json work/sample/demo01/design.json
 ```
 
-打开 `selected/S/v1/index.html#thumbnails` 看实际首帧和各张海报缩到 112 像素宽的效果，先读图，再与题卡的学生问题和卖点核对。仍需人工判断视觉主次。逐页核对两种画幅、来源与实际承诺，交给用户后等完整设计确认。只认可封面时不登记整稿通过。修改使用新版本 `v2` 与新的设计输入，保留原图和旧版。调整专业或事实时基于更新后的第一轮决定生成新选择记录。
+打开 `selected/S/v1/index.html#thumbnails` 看实际首帧和各张海报缩到 112 像素宽的效果，先读图，再与题卡的学生问题和卖点核对。仍需人工判断视觉主次。逐页核对两种画幅、来源与实际承诺，交给用户后等完整设计确认。只认可封面时不登记整稿通过。修改使用新版本 `v2` 与新的设计输入，保留原图和旧版。调整专业或事实时基于更新后的第一轮决定生成新选择记录，重审受影响的文案。
 
 ```powershell
 python scripts/daylight.py review work/sample/demo01/selected/S/selected.json work/sample/demo01/design-v2.json --previous work/sample/demo01/selected/S/v1

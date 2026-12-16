@@ -13,6 +13,8 @@ def fetch(j,d):
    (d/(n+'.part')).replace(d/n)
 def prompt(j):return '\n'.join(row['text'] for row in j['beats'])
 def speak(j,d):
+ from daylight_v4.copydesk import approved_speech
+ approved_speech(j,d)
  require(not (d/'raw.mp3').exists(),'Reuse existing raw.mp3')
  vid=urllib.parse.quote(os.environ['ELEVENLABS_VOICE_ID'],safe='')
  req=urllib.request.Request('https://api.elevenlabs.io/v1/text-to-speech/'+vid,data=json.dumps({'model_id':os.getenv('ELEVENLABS_MODEL','eleven_v3'),'text':prompt(j)}).encode(),headers={'xi-api-key':os.environ['ELEVENLABS_API_KEY'],'Content-Type':'application/json','Accept':'audio/mpeg'})
@@ -73,5 +75,8 @@ def build(j,d):
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('action',choices=['fetch','speak','build','text']);p.add_argument('plan',type=Path)
  a=p.parse_args();j=json.loads(a.plan.read_text(encoding='utf-8-sig'))
+ if a.action in ('fetch','build') and j.get('copy_folder'):
+  from daylight_v4.copydesk import approved_speech
+  approved_speech(j,a.plan.parent)
  if a.action=='text':print(prompt(j))
  else:dict(fetch=fetch,speak=speak,build=build)[a.action](j,a.plan.parent)
