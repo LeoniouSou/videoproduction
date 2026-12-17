@@ -1,6 +1,6 @@
 # Daylight V4 本地制作工具
 
-这些是助手的操作说明。用户只需提供学校名和 BD 卖点，先选题，再审文案，需要出片的海报最后审静态设计。对话、检索和事实判断由助手完成。命令读写本地文件，不抓取官网，不推断用户授权，不登录平台。
+这些是助手的操作说明。用户只需提供学校名和 BD 卖点，先选题，再审文案，需要出片的海报接着选封面图、审静态设计。对话、检索和事实判断由助手完成。命令读写本地文件，不抓取官网，不推断用户授权，不登录平台。
 
 ## 运行环境
 
@@ -65,7 +65,7 @@ python scripts/daylight.py approve-copy work/sample/demo01/selected/S/speech-c1 
 
 **口播制作分支**　用户确认该口播并要求继续制作时，按 [V11 执行步骤](../SKILL.md#执行) 准备 `plan.json`。写入相对于该文件的 `"copy_folder":"selected/S/speech-c1"`。沿用已审的关键词、英文用词和句序，允许把长段拆成短句。为各段补齐镜头、时间与其他制作字段。调用语音服务前先运行 `python scripts/daylight.py check-speech work/sample/demo01/plan.json` 离线核对记录。新付费配音命令要求通过口播稿校验。既有录音示例仍可复跑。口播无需海报设计审核。
 
-## 第三轮 · 素材与实际审稿
+## 选封面和审设计
 
 仅对文案已通过且需要继续制作的海报执行。复用同一 `copy_version` 和文字，补充实际素材与设计版本号。纯版式可换 `v2`，改中英文、专业、私信或发布文案应先更新文字版本并确认。
 
@@ -78,7 +78,7 @@ python scripts/daylight.py approve-copy work/sample/demo01/selected/S/speech-c1 
 | `count` | 只在选题主打选择数量时使用 | 专业数量、专业类别、适用批次、具体专业、补充条件 |
 | `photo` | 第一行项目名，换行后写主问题，可在重点词上加星号 | 行动动词、短语续句、申请限定、授课语言、补充条件 |
 
-**以英授工科的首年奖学金为例。** 假定本批已核实金额，题卡可写 `"cover": "Engineering\n*in English*"` 和 `"cover_benefit": {"en": "¥20,000 Scholarship for the first year", "cn": "首年 2 万元奖学金"}`。第三轮把同一卖点排进实际封面，`cover_benefit` 不会自动替代设计字段。下列数字只演示排版。
+**以英授工科的首年奖学金为例。** 假定本批已核实金额，题卡可写 `"cover": "Engineering\n*in English*"` 和 `"cover_benefit": {"en": "¥20,000 Scholarship for the first year", "cn": "首年 2 万元奖学金"}`。选图后把同一卖点排进实际封面，`cover_benefit` 不会自动替代设计字段。下列数字只演示排版。
 
 ```json
 {
@@ -92,7 +92,7 @@ python scripts/daylight.py approve-copy work/sample/demo01/selected/S/speech-c1 
 
 实景封面遇到较长的重点短语时，可以在 `photo` 封面页加 `"fit_heading": true`，为有专业名单的学历项目分别测量首帧和海报标题。若仍放不下，先精简文案，保留完整含义和条件。
 
-用本校无人实景。金额和数量必须有对应依据。实景构图将主问题放在下半屏，选对应区域便于叠字的照片。按画幅检查校名、遮挡、图片焦点和文字对比度。多题审稿附最近一期与本期的三列对比，构图变化使用新版本号和 `--previous`，正文未变时保留其原文和实景。
+用本校优质实景，封面以校园环境为主。金额和数量必须有对应依据。实景构图将主问题放在下半屏，选对应区域便于叠字的照片。按画幅检查校名、遮挡、图片焦点和文字对比度。多题审稿附最近一期与本期的三列对比，构图变化使用新版本号和 `--previous`，正文未变时保留其原文和实景。
 
 先检索本校库，再按[校园镜头标准](daylight.md#校园镜头标准)补齐场景。参照 [media.json](../examples/daylight/media.json) 填本地原件路径及元数据。相对路径以清单所在文件夹为基准。清单中的图片只作路径示范。
 
@@ -101,19 +101,52 @@ python scripts/daylight.py assets sample
 python scripts/daylight.py ingest work/sample/demo01/media.json
 ```
 
-- 每张图片有固定编号，记录 `file`、`scene`、`publisher`、`source`、`campus`、`rights`，可加原图 `original`。只有检查过所有可见文字和校徽后才标 `anonymous: true`，无人且可做封面的实景才标 `cover: true`。明确不可用时排除或记 `excluded: true`。来源不等于使用授权。可用 `focus: [50, 35]` 与 `zoom: 1.1` 微调构图。
+- 每张图片有固定编号，记录 `file`、`scene`、`publisher`、`source`、`campus`、`rights`，可加原图 `original`。只有检查过所有可见文字、校徽和地标后才标 `anonymous: true`，通过[校园镜头标准](daylight.md#校园镜头标准)的首图才标 `cover: true`。明确不可用时排除或记 `excluded: true`。来源不等于使用授权。可用 `focus: [50, 35]` 与 `zoom: 1.1` 微调构图。
 - 实拍短片另加 `"clip": {"file":"video/lab.mp4","start":3.74,"end":4.60,"still":4.16}`，单位为秒，图片文件使用同一镜头指定时间的清晰代表帧。截取区间短于单页时长，画面进出时播放所选原片，中间停留在代表帧。不要携带短片原声。
 - 重复内容按哈希复用。同一编号不能覆盖原记录。更换素材、调整裁切或更新可用性时写新编号，复核原记录是否仍适用。保留视频链接和时间点。
 
-按[学历版式](../examples/daylight/design.json)或[语言班版式](../examples/daylight/course.json)写 `design.json`。用 `batch`、`version`、选题编号和学校代号形成全流程编号。每页的 `key` 是稳定标识，修订不要改。每页填写 `tag`、`tag_cn`、`en`、`cn`、`media` 以及用到的事实编号 `facts`。正文时长默认每页 4.8 秒，建议按可读性调整 `seconds` 和 `major_seconds`，可换算为整帧，支持超过 25 秒。首帧和末页分别用 cover 和 tip。
+### 封面选图板
+
+文案确认后，助手先按[英文图注](daylight.md#英文图注)和场景标准选出有不同看点的本校照片，候选数量按实际质量决定，选图板自动换行。写本批 `options.json`，按展示顺序排列素材库编号。每项带 `kind`、`people`、`label_en`、`cover_reason`，人物和误报字段同下方复核规则。下例的编号与数量仅作示意。
+
+```json
+{"focus":"program","assets":{
+  "gate":{"kind":"campus","people":"none","label_en":"West Gate","cover_reason":"门内步道和树荫构成完整的入校视角。"},
+  "sky":{"kind":"campus","people":"none","label_en":"Lakeside Walkway","cover_reason":"湖面倒影和连续拱廊缩小后依然清楚。"},
+  "clock":{"kind":"campus","people":"none","label_en":"Clock Tower","cover_reason":"钟楼与草坪同框，能看到新生常拍照的地方。"}
+}}
+```
+
+```powershell
+python scripts/daylight.py cover-options work/sample/demo01/selected/S/poster-c1 work/sample/demo01/options.json work/sample/demo01/options-01
+```
+
+给用户看 `options.png`，附首选建议。按用户选择和内部 `options.json` 的顺序取素材编号。沿用选中条目的英文图注和人物记录，将该项 `cover_reason` 放入 `visual_review` 顶层。选图不会登记整片通过。
+
+### 配图复核
+
+这一步由制作助手完成。只审文字时不需要。新建实际分镜时，在设计文件顶层填写 `visual_review`，示例见下方两个设计文件。换照片、镜头或选题后重新看图，不能照抄示例的无人标记。
+
+- `focus` 填 `program`，只有专门介绍住宿时填 `housing`。`cover_reason` 写清缩略图里看得见的本校特色、为什么比其他候选更有吸引力。只写“校园漂亮”“有教学楼”就回到[校园镜头标准](daylight.md#校园镜头标准)重选。其余每张图在 `benefit` 写一句学生能多看到的具体好处。内部审稿展示这些判断，助手逐项复核，不让 BD 填表。
+- `assets` 的键与成片实际使用的素材编号一致，包括专业页。每张的 `kind` 选 `campus`、`city`、`study`、`housing`、`life`、`detail` 或 `illustration`。局部特写和课程示意图不能当校园实景封面。
+- 每项 `label_en` 是会叠在图上的英文场景名。按本校发布页核实，图注连同素材进入设计审核。修改图注时重出设计预览，检查两种画幅及海报。脚本校验缺项、字符、隐藏校名和可用空间，助手核实语义、译名、专名泄露和遮挡。示意图如需使用应标明 Illustration，避免误认实景。
+- `people` 填 `none`（无人，省略 `view`）或 `unidentifiable`（核实所有人不露脸、不可辨认）。后者同时填 `view`，可选 `backs`（集体背影）、`hands`（手部动作）或 `distant`（不露脸的远景）。首图优先无人，校园实景可以远景人物点缀，限 `campus` 与 `distant`。不用第三方露脸照，旧稿的 `cleared` 记录不可沿用到新设计。固定 Mr.Su 人像独立处理。
+- `review` 在本机用 OpenCV 检查源图，约每秒抽查短片 4 帧，另查片段末帧。结果随内部审稿保存。提示正脸时先看原帧，只有确实无人且检测误报才可在该项的 `false_positive` 具体写出误识别了哪个物件。侧脸、远处人物、反光和短暂出现的人像可能漏检，仍须回看实际剪辑。工具不识别身份，不认定权利归属，也不替代人工判断图意。
+- 同一视频不同位置会检查素材编号、文件内容、视频原片和相似画面。剪出子片段时在 `original` 写原片唯一标识或直链。静态海报与对应首帧共用图片，固定品牌层不在查重范围。工具不能穷尽拼接片段和重裁切，也不自动读取其他账号的历史视频，同批多个版本还要对照镜头表复核。
+
+按[学历版式](../examples/daylight/design.json)或[语言班版式](../examples/daylight/course.json)写 `design.json`。用 `batch`、`version`、选题编号和学校代号形成全流程编号。每页的 `key` 是稳定标识，修订不要改。每页填写 `tag`、`tag_cn`、`en`、`cn`、`media` 以及用到的事实编号 `facts`。首帧和建议页分别用 `cover` 和 `tip`，中间按信息增减正文页。
+
+同一页的 `media` 按播放顺序填素材编号，如 `["classroom", "practice"]`。同一答案只写一次，图片与各自图注同步替换，不重复播放文字入场。每张图都要在 `visual_review.assets` 中单独登记。审稿时，两个画幅都会列出同页的每组画面。
+
+`seconds` 指整页时长，`major_seconds` 指每页专业表时长。留空时按英文词数与画面组数估时。手填秒数需能按 30 fps 换算为整帧，每页至少 1.6 秒。工具预留每组至少 1.6 秒和所选视频片段的播放时间，必要时延长。以实际分镜复核，确保能读完、看清且无空等。总时长按各页累加，不设固定片长。
 
 | kind | 文案填写顺序，英文与中文逐项对应 | 配图 |
 | --- | --- | --- |
-| cover | 核心数字或短词、名称、限定、条件标题、说明。可再加一组标题与说明。主标题自动取自所选题卡 | 一张无人实景 |
+| cover | 核心数字或短词、名称、限定、条件标题、说明。可再加一组标题与说明。主标题自动取自所选题卡 | 一张环境为主的实景 |
 | 自动专业页 | 在 `major_media` 用本批每个专业的编号映射实景。按语言分屏，每页一至三个。仅有一个专业且首帧已写清专业全名、简称和授课语言时，在设计顶层用 `"major_on_cover": true` 合并重复的专业页。保留 `major_media`，将该实景用在有新信息的正文页。检查海报和发布文案 | 每专业一张 |
-| detail / fees / requirements | 学生问题、简短答案、补充说明 | 一张相关实景 |
-| campus | 同上，用多场景说明校园体验 | 三张本校实景 |
-| tip | 推荐理由、行动问句。自动带出所选英文意见和私信指令 | 一张实景，建议页自动带头像 |
+| detail / fees / requirements | 学生问题、简短答案、补充说明 | 一张或多张，依次展示 |
+| campus | 同上，用多场景说明校园体验 | 一张或多张。同屏最多三张，更多时均分为多组轮换，四张为 2＋2，七张为 3＋2＋2 |
+| tip | 直接支撑选择的具体好处、私信可获得什么。自动带出所选个人判断和私信指令 | 一张或多张实景依次展示，建议页自动带头像 |
 | 自动片尾 | 固定字标、真人与正式口号，3.6 秒 | 复用 V4 成品 |
 
 在 `tags` 填英文标签。可用 `short_copy`、`full_copy` 分段优化发布文案。标题、专业、首屏条件、私信和标签由同一份数据生成。检查正文、长短文案与招生依据逐条一致。

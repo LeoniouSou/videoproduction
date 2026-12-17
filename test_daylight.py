@@ -216,6 +216,88 @@ class Daylight(unittest.TestCase):
         self.topic["public"]=False
         self.assertFalse(self.job(self.select())["school"]["public"])
 
+    def test_multirow_cover_options_keep_every_label_and_choice(self):
+        try:
+            from playwright.sync_api import Error
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Cover board requires the optional Daylight browser dependencies")
+        from daylight_v4 import copydesk, cover_options, visual_check
+        folder = copydesk.draft(self.select(), self.design)
+        copydesk.approve(folder, copydesk.checked(folder)["id"])
+        photo = self.root / "sample.png"
+        Image.new("RGB", (360, 240), "skyblue").save(photo)
+        def asset(school, key, cover):
+            return dict(id=key, file=f"{key}.png", scene="test")
+        with patch.object(library, "asset", side_effect=asset), \
+             patch.object(library, "local", return_value=photo), \
+             patch.object(visual_check, "inspect", return_value={}):
+            for count in (1, 4, 7):
+                assets = {f"p{i}": dict(label_en=f"Gate {i}", cover_reason="Campus view")
+                          for i in range(count)}
+                target = self.root / f"board-{count}"
+                try:
+                    png = cover_options.board(folder, {"assets": assets}, target)
+                except Error as exc:
+                    if "Executable doesn't exist" in str(exc):
+                        self.skipTest("No local Chrome or Chromium installed")
+                    raise
+                self.assertEqual(read(target/"options.json")["order"], list(assets))
+                with Image.open(png) as result:
+                    self.assertGreaterEqual(result.height, 2 * 240 * ((count + 2)//3))
+
+    def test_same_page_multishot_proof_has_every_view_in_both_sizes(self):
+        self.design["pages"][1].update(kind="campus", media=[f"pic{i}" for i in range(7)])
+        job = self.job(self.select())
+        with patch.object(review, "brand", return_value=dict(font=EXAMPLE/"brief.json", logo=EXAMPLE/"design.json")):
+            review.sheet(self.root, job, [])
+        html = (self.root / "index.html").read_text("utf-8")
+        self.assertEqual(html.count('id="f3"'), 1)
+        for part, view in enumerate(story.views(job["pages"][2]), 1):
+            self.assertIn(f"画面 {part} / 3　·　{review.clock(view)}", html)
+            for ratio in ("3x4", "9x16"):
+                path = review.still(self.root, ratio, 3, part=part)
+                self.assertIn(path.relative_to(self.root).as_posix(), html)
+
+    def test_many_shots_keep_one_page_and_one_copy(self):
+        loc = self.select()
+        reference = self.job(loc)
+        for kind in ("detail", "fees", "requirements", "campus", "tip"):
+            for count in (1, 2, 3, 4, 7, 11):
+                with self.subTest(kind=kind, count=count):
+                    index = -1 if kind == "tip" else 1
+                    media = [f"photo{i}" for i in range(count)]
+                    self.design["pages"][index].update(kind=kind, media=media)
+                    job = self.job(loc)
+                    self.assertEqual(len(job["pages"]), len(reference["pages"]))
+                    self.assertEqual(job["captions"], reference["captions"])
+                    page = job["pages"][-2 if kind == "tip" else 2]
+                    parts = list(story.views(page))
+                    self.assertEqual([k for p in parts for k in p["media"]], media)
+                    spans = [len(p["media"]) for p in parts]
+                    self.assertEqual(len(parts), (count+2)//3 if kind == "campus" else count)
+                    self.assertLessEqual(max(spans)-min(spans), 1)
+                    self.assertEqual(parts[0]["start"], page["start"])
+                    self.assertEqual(parts[-1]["end"], page["end"])
+                    for a, b in zip(parts, parts[1:]):
+                        self.assertEqual(a["end"], b["start"])
+                    for part in parts:
+                        self.assertGreaterEqual(part["seconds"], 1.6)
+                        self.assertEqual(part["en"], page["en"])
+                    if count == 11 and kind == "fees":
+                        self.assertGreater(job["total_frames"], 25*story.FPS)
+
+    def test_timing_follows_words_and_only_extends_the_shot_with_a_long_clip(self):
+        page = dict(kind="detail", key="test", media=["a"], en=["A short answer"])
+        story.fit_duration(page, {"a": {}})
+        longer = dict(page, seconds=None, en=["More detail " * 15])
+        story.fit_duration(longer, {"a": {}})
+        self.assertGreater(longer["seconds"], page["seconds"])
+        page.update(media=["a", "b", "c"], seconds=4)
+        story.fit_duration(page, {"a": {}, "b": {"clip": {"start": 1, "end": 5}}, "c": {}})
+        page.update(start=0, end=round(page["seconds"]*story.FPS))
+        self.assertEqual([p["seconds"] for p in story.views(page)], [1.6, 4, 1.6])
+
     def test_proof_diff_and_total_frames(self):
         loc = self.select()
         job = self.job(loc)

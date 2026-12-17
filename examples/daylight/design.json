@@ -2,6 +2,18 @@
   "batch": "demo01",
   "version": "v1",
   "copy_version": "c1",
+  "visual_review": {
+    "focus": "program",
+    "cover_reason": "新生导览中的临湖拱廊是校园打卡点。缩小后还能看见连续的拱门与倒影，比单栋楼外墙更让人想来拍入学照。",
+    "assets": {
+      "sky": {"kind": "campus", "people": "none", "label_en": "Lakeside Walkway"},
+      "fin": {"kind": "study", "people": "none", "label_en": "Finance Lab", "benefit": "金融实训室里每个座位的电脑和数据屏清晰可见。"},
+      "ib": {"kind": "study", "people": "unidentifiable", "view": "backs", "label_en": "Group Discussion", "benefit": "能看到同学围桌讨论案例，了解商务课的协作方式。"},
+      "dorm": {"kind": "housing", "people": "none", "label_en": "Twin Room", "benefit": "同框看清两张床和各自的书桌，便于判断住宿空间。"},
+      "dining": {"kind": "life", "people": "unidentifiable", "view": "hands", "label_en": "Dining Hall", "benefit": "能看到一餐的真实选择，提醒学生把日常餐费列进预算。"}
+    }
+  },
+  "major_seconds": 4.8,
   "major_media": {
     "fin": "fin",
     "ib": "ib"
@@ -71,7 +83,7 @@
       "tag": "Mr.Su",
       "tag_cn": "苏老师",
       "media": [
-        "class"
+        "dining"
       ],
       "en": [
         "I’d add rent before comparing schools.",

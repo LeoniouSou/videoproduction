@@ -13,6 +13,7 @@ from .base import FPS, RATIOS, check, fresh, sha, write
 from .library import brand, browser, ffmpeg, local
 from .layout import open_page, posters, web
 from .review import checked, still
+from .story import views
 
 RATE = 48000
 
@@ -80,24 +81,27 @@ def frames_for(job, folder, ratio, clips):
         try:
             for n, card in enumerate(job["pages"][:-1],1):
                 count = card["end"]-card["start"]
-                p = open_page(b,job,card,ratio)
-                p.evaluate(web("motion.js"), dict(kind=card["kind"],frames=count,fps=FPS))
-                approved = still(folder,ratio,n).read_bytes()
-                moving = {k:clips[k] for k in card["media"] if k in clips}
-                for frame in range(count):
-                    sources = {}
-                    for key,(urls,idx) in moving.items():
-                        # Hold the approved representative frame between the two halves of a clip.
-                        check(len(urls)<=count, f"素材 {key} 比页面更长，请缩短所选区间")
-                        at = frame if frame<idx else frame-count+len(urls)
-                        if frame<idx or at>idx:
-                            sources[key] = urls[at]
-                    if (frame==0 and n==1) or (not sources and 26<=frame<count-8):
-                        yield approved
-                    else:
-                        p.evaluate("arg=>window.drawFrame(arg)",dict(frame=frame,sources=sources))
-                        yield p.screenshot(type="png", scale="device")
-                p.close()
+                for part, scene in enumerate(views(card), 1):
+                    p = open_page(b,job,scene,ratio)
+                    p.evaluate(web("motion.js"), dict(kind=card["kind"],frames=count,fps=FPS))
+                    approved = still(folder,ratio,n,part=part).read_bytes()
+                    moving = {k:clips[k] for k in scene["media"] if k in clips}
+                    length = scene["end"] - scene["start"]
+                    for offset in range(length):
+                        # Keep text and transitions on the page clock, footage on the shot clock.
+                        frame = scene["start"] - card["start"] + offset
+                        sources = {}
+                        for key,(urls,idx) in moving.items():
+                            check(len(urls)<=length, f"素材 {key} 比画面停留时间长，请缩短所选区间")
+                            at = offset if offset<idx else offset-length+len(urls)
+                            if offset<idx or at>idx:
+                                sources[key] = urls[at]
+                        if (frame==0 and n==1) or (not sources and 26<=frame<count-8):
+                            yield approved
+                        else:
+                            p.evaluate("arg=>window.drawFrame(arg)",dict(frame=frame,sources=sources))
+                            yield p.screenshot(type="png", scale="device")
+                    p.close()
         finally:
             b.close()
 
@@ -128,7 +132,7 @@ def encode(job, folder, ratio, dest, temp, clips):
 
 
 def inspect(job, folder, ratio, movie, internal):
-    """Decode the entire stream, then compare one settled frame per page against its proof."""
+    """Decode the entire stream and compare each change of imagery against its proof."""
     import numpy as np
     from PIL import Image
     _, log = run(["-i",movie,"-map","0:v","-map","0:a","-af","ebur128=peak=true:framelog=verbose",
@@ -145,15 +149,17 @@ def inspect(job, folder, ratio, movie, internal):
     check(abs(len(samples)-job["total_frames"]*(RATE//FPS))<=1024, f"{ratio} 音画时长不符")
     for end in (samples[:RATE//2], samples[-RATE:]):
         check(np.max(np.abs(end.astype(float)))>20, f"{ratio} 音频首尾有静音")
-    points = [p["start"]+round((p["end"]-p["start"])*.62) for p in job["pages"]]
+    checks = [(n, part, scene) for n, page in enumerate(job["pages"], 1)
+              for part, scene in enumerate(views(page), 1)]
+    points = [p["start"]+round((p["end"]-p["start"])*.62) for _, _, p in checks]
     points[0] = 0
     sel = "select='" + "+".join(f"eq(n,{i})" for i in points)+"'"
     raw,_ = run(["-i",movie,"-vf",sel+",scale=180:-2:flags=area,format=rgb24",
                  "-fps_mode","passthrough","-f","rawvideo","pipe:1"])
     thumbnails = np.frombuffer(raw,np.uint8).reshape(len(points),RATIOS[ratio]//2,180,3)
     errors = []
-    for n, thumb in enumerate(thumbnails,1):
-        with Image.open(still(folder,ratio,n)) as img:
+    for (n, part, _), thumb in zip(checks, thumbnails, strict=True):
+        with Image.open(still(folder,ratio,n,part=part)) as img:
             check(img.size==(1080,RATIOS[ratio]*3), f"审稿图尺寸错误 {ratio} P{n}")
             ref = img.convert("RGB").resize((180,RATIOS[ratio]//2),Image.Resampling.BOX)
             errors.append(round(float(np.abs(np.asarray(ref,dtype=float)-thumb).mean()),2))

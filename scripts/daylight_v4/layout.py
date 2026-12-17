@@ -1,11 +1,12 @@
 """Dispatch to the reviewed Daylight layout, including the blue funding cover."""
 from html import escape
 from . import cover_layout, photo_layout
-from .base import RATIOS, check
+from .base import HERE, RATIOS, check
 from .cover_layout import COVERS, WEB, logo_for, posters, web
 from .story import clean
 
 COMPOSITIONS = (*cover_layout.COMPOSITIONS, "blue_award")
+LABEL_SCRIPT = HERE / "scene_label.js"
 
 
 def composition(page):
@@ -35,6 +36,21 @@ def html_page(job, page, poster=False, group=None):
 
 
 def open_page(browser, job, page, ratio, *, poster=False, group=None):
+    tab = _open_page(browser, job, page, ratio, poster=poster, group=group)
+    assets = job.get("visual_review", {}).get("assets", {})
+    if any("label_en" in item for item in assets.values()):
+        labels = {k: assets[k]["label_en"] for k in page["media"]}
+        apply_labels(tab, labels)
+    return tab
+
+
+def apply_labels(tab, labels):
+    # The original copy and geometry have already been checked. Only the photo gets a caption.
+    shown = tab.evaluate(LABEL_SCRIPT.read_text("utf-8"), labels)
+    check(shown == list(labels.values()), "实景图注与审核记录不一致")
+
+
+def _open_page(browser, job, page, ratio, *, poster=False, group=None):
     if composition(page) != "blue_award":
         return photo_layout.open_page(browser, job, page, ratio, poster=poster, group=group)
     tab = browser.new_page(viewport={"width":360,"height":RATIOS[ratio]}, device_scale_factor=3)

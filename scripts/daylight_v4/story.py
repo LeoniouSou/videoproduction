@@ -44,6 +44,50 @@ def pack_majors(majors, media, badge, badge_cn, duration):
                        cn=[f"有哪些专业可以用{cn}读？"]+[m["cn"] for m in part])
 
 
+def media_groups(page):
+    """Keep the copy still. Balance campus collages and rotate single-scene photos in order."""
+    media = page["media"]
+    if page["kind"] not in BODY | {"tip"} or len(media) <= 1:
+        return [media]
+    groups = math.ceil(len(media) / 3) if page["kind"] == "campus" else len(media)
+    size, extra = divmod(len(media), groups)
+    bounds = [i*size + min(i, extra) for i in range(groups+1)]
+    return [media[a:b] for a, b in zip(bounds, bounds[1:])]
+
+
+def views(page):
+    """The same exact frame boundaries drive the design proof, playback and QA."""
+    groups = media_groups(page)
+    minimum = page.get("group_min_frames", [0] * len(groups))
+    spare = page["end"] - page["start"] - sum(minimum)
+    start = page["start"]
+    for i, (media, needed) in enumerate(zip(groups, minimum, strict=True)):
+        end = start + needed + (i+1)*spare//len(groups) - i*spare//len(groups)
+        yield dict(page, media=media, start=start, end=end, seconds=(end-start)/FPS)
+        start = end
+
+
+def fit_duration(page, sources):
+    """Estimate only missing timings. Leave room to see each group and play its clips."""
+    groups = media_groups(page)
+    if page.get("seconds") is None:
+        # Editorial starting point, adjustable during review. Include on-screen numbers.
+        words = len(clean(" ".join(page["en"])).split())
+        page["seconds"] = max(2.0 * len(groups), math.ceil((.6 + words/3.4)*10)/10)
+    frames = page["seconds"] * FPS
+    check(math.isfinite(frames) and frames >= 1.6*FPS and abs(frames-round(frames)) < 1e-6,
+          f"{page['key']} 时长需覆盖入场、阅读和退场，且能换算为整帧")
+    # A long clip on one shot must not stretch all the other photos on this page.
+    minimum = [round(1.6 * FPS)] * len(groups)
+    for i, group in enumerate(groups):
+        for key in group:
+            clip = (sources[key] or {}).get("clip")
+            if clip:
+                minimum[i] = max(minimum[i], math.ceil(round((clip["end"]-clip["start"])*FPS, 6)))
+    page["group_min_frames"] = minimum
+    page["seconds"] = max(round(frames), sum(minimum)) / FPS
+
+
 def page_ok(page):
     require(page, "key", "kind", "tag", "tag_cn")
     slug(page["key"])
@@ -54,12 +98,10 @@ def page_ok(page):
           f"{page['key']} 请核对模板字段数量与中英文逐条对应")
     check(all(isinstance(x, str) and clean(x) and x.count("*") % 2 == 0 for x in en+cn),
           f"{page['key']} 文案不完整或强调标记不成对")
-    count = len(page["media"])
-    check(count == (len(en)-1 if kind == "majors" else 3 if kind == "campus" else 1),
+    media = page["media"]
+    check(isinstance(media, list) and media and (kind != "majors" or len(media) == len(en)-1)
+          and (kind != "cover" or len(media) == 1),
           f"{page['key']} 缺少实景或素材数量不符")
-    n = page["seconds"]*FPS
-    check(math.isfinite(n) and n >= 1.6*FPS and abs(n-round(n)) < 1e-6,
-          f"{page['key']} 时长需覆盖入场、阅读和退场，且能换算为整帧")
 
 
 def caption(story, design):
@@ -103,7 +145,7 @@ def assemble(selection, design):
         check(not majors and not design.get("major_media"), "语言班不套用学历专业")
     pages = []
     for page in design["pages"]:
-        item = {**page, "seconds": page.get("seconds", 4.8)}
+        item = dict(page)
         if page is front:
             for lang, key in [("en", "cover"), ("cn", "cover_cn")]:
                 item[lang] = [topic[key].replace("{count}", str(len(majors)))] + page[lang]
@@ -121,12 +163,13 @@ def assemble(selection, design):
         pages.append(item)
         if page is front and degree:
             pages.extend(pack_majors(majors, design["major_media"], front["tag"], front["tag_cn"],
-                                     design.get("major_seconds", 4.8)))
+                                     design.get("major_seconds")))
     sources = {}
     for page in pages:
         page_ok(page)
         for name in page["media"]:
             sources[name] = asset(school, name, page["kind"] == "cover")
+        fit_duration(page, sources)
     pages.append(dict(kind="brand", key="signoff", seconds=3.6, media=[], tag="", tag_cn="",
                       en=[SIGNOFF], cn=[BRAND_CN]))
     check(len({x["key"] for x in pages}) == len(pages), "页面 key 不可重复")

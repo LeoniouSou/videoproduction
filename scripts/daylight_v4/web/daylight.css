@@ -47,6 +47,8 @@ figure>img{height:100%;width:100%;object-fit:cover}
 .album{position:absolute;top:155px;height:192px;left:20px;right:20px;display:grid;grid-template-rows:1.22fr 1fr;grid-template-columns:1fr 1.05fr;gap:7px}
 .album figure{min-height:0;min-width:0;border-radius:16px}
 .album figure:first-child{grid-column:1/-1}
+.album:has(figure:nth-child(2):last-child){grid-template-rows:1fr;grid-template-columns:1fr 1fr}
+.album:has(figure:nth-child(2):last-child) figure:first-child{grid-column:auto}
 .album figure:first-child>img{object-position:50% 65%}
 .album figure:last-child>img{object-position:50% 61%}
 .friends{position:absolute;top:65px;height:164px;left:20px;right:20px}

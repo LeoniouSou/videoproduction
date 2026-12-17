@@ -2,6 +2,15 @@
   "batch": "demo01",
   "version": "v1",
   "copy_version": "c1",
+  "visual_review": {
+    "focus": "program",
+    "cover_reason": "从校门望进去，成排的拱廊与湖面倒影在小图里仍看得清。比教学楼近照更容易想象自己沿湖走去上课。",
+    "assets": {
+      "sky": {"kind": "campus", "people": "none", "label_en": "Lakeside Walkway"},
+      "class": {"kind": "study", "people": "unidentifiable", "view": "backs", "label_en": "Chinese Class", "benefit": "从后排看同学分组练习，能想象自己和同伴开口说中文。"},
+      "dining": {"kind": "life", "people": "unidentifiable", "view": "hands", "label_en": "Dining Hall", "benefit": "端着餐盘指向菜品，学生能想象用刚学的中文点餐。"}
+    }
+  },
   "pages": [
     {
       "key": "front",
@@ -60,13 +69,13 @@
     {
       "key": "take",
       "purpose": "怎样找到适合自己的班级？",
-      "visual": "同学练习对话，带出站内私信",
+      "visual": "从学生视角看饭堂点菜，带出课后使用中文的机会和站内私信",
       "kind": "tip",
       "seconds": 4.8,
       "tag": "Mr.Su",
       "tag_cn": "苏老师",
       "media": [
-        "ib"
+        "dining"
       ],
       "en": [
         "Choose a class that fits your level.",

@@ -65,7 +65,7 @@ def page_body(job, page):
         for ref, name in zip(photos, e[1:], strict=True):
             s += f'<div class="major">{photo(job, ref)}<h2>{escape(name)}</h2></div>'
         return s + "</div>"
-    if k == "campus":
+    if k == "campus" and len(photos) > 1:
         s += '<div class="album">'+''.join(photo(job, ref) for ref in photos)+'</div>'
     else:
         s += photo(job, photos[0], "scene")

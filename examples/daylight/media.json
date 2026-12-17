@@ -3,7 +3,7 @@
   "items": {
     "sky": {
       "file": "stills/sky.jpg",
-      "scene": "城市全景",
+      "scene": "从校门望向临湖拱廊与倒影（虚构示例）",
       "publisher": "演示发布单位",
       "source": "https://admissions.example/media/sky",
       "campus": "示例地点",
@@ -13,7 +13,7 @@
     },
     "fin": {
       "file": "stills/fin.jpg",
-      "scene": "金融课堂",
+      "scene": "金融实训室的电脑和数据屏",
       "publisher": "演示发布单位",
       "source": "https://admissions.example/media/fin",
       "campus": "示例地点",
@@ -23,7 +23,7 @@
     },
     "ib": {
       "file": "stills/ib.jpg",
-      "scene": "商务课堂",
+      "scene": "商务课堂围桌讨论的背影",
       "publisher": "演示发布单位",
       "source": "https://admissions.example/media/ib",
       "campus": "示例地点",
@@ -33,7 +33,7 @@
     },
     "dorm": {
       "file": "stills/dorm.jpg",
-      "scene": "宿舍楼",
+      "scene": "双人间床位和书桌全景",
       "publisher": "演示发布单位",
       "source": "https://admissions.example/media/dorm",
       "campus": "示例地点",
@@ -41,9 +41,19 @@
       "cover": false,
       "anonymous": true
     },
+    "dining": {
+      "file": "stills/dining.jpg",
+      "scene": "饭堂窗口前托餐盘和指菜的手",
+      "publisher": "演示发布单位",
+      "source": "https://admissions.example/media/dining",
+      "campus": "示例地点",
+      "rights": "占位，替换为已核对的真实素材及使用说明",
+      "cover": false,
+      "anonymous": true
+    },
     "class": {
       "file": "stills/class.jpg",
-      "scene": "语言课堂",
+      "scene": "语言课堂分组练习的背影",
       "publisher": "演示发布单位",
       "source": "https://admissions.example/media/class",
       "campus": "示例地点",

@@ -80,7 +80,7 @@ def asset(school, key, cover=False):
     check(row["school"] == sid and row["id"] == key, f"素材归属错误 {key}")
     check(not row.get("excluded"), f"该用途已排除 {key}")
     check(school.get("public") or row["anonymous"], f"可能露出校名或校徽 {key}")
-    check(not cover or row["cover"], f"请为首帧选择无人物、适合封面的实景 {key}")
+    check(not cover or row["cover"], f"请为首帧选择以环境为主、适合封面的实景 {key}")
     for is_clip in ([False, True] if row.get("clip") else [False]):
         p = local(row, is_clip)
         check(p.is_file() and sha(p) == p.stem, f"缺少素材或内容已改动 {key}")

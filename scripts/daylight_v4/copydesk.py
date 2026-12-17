@@ -51,7 +51,8 @@ def poster_job(selection, data, *, draft):
         design["version"] = slug(design.get("copy_version", "c1"))
         design["major_media"] = {m["key"]: PLANNED_SHOT for m in majors}
         for page in design["pages"]:
-            page["media"] = [PLANNED_SHOT] * (3 if page["kind"] == "campus" else 1)
+            # Copy review does not prescribe how many real photos will illustrate a point.
+            page["media"] = [PLANNED_SHOT] * max(1, len(page.get("media", [])))
     job = assemble(selection, design)
     if design.get("major_on_cover") is True:
         merge_major_into_cover(job)

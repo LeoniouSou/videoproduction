@@ -10,6 +10,8 @@ from daylight_v4.base import ROOT, check, read, write
 def doctor():
     from playwright.sync_api import sync_playwright
     from daylight_v4.production import run
+    from daylight_v4.visual_check import detector
+    detector()
     library.brand_hashes()
     run(["-version"])
     with sync_playwright() as pl:
@@ -37,6 +39,7 @@ def main():
     command("check-speech","离线核对制作计划和已通过的英文口播","plan")
     command("assets","检索该校的本地素材清单","school")
     command("ingest","归档本校的实景照片及原片","manifest")
+    command("cover-options","确认文案后生成带英文图注的封面选图板","copy_folder","options","target")
     p = command("review","生成实际封面、分镜和英文文案","selection","design")
     p.add_argument("--previous",type=Path,help="对比旧版审稿目录")
     command("approve","仅记录用户对整套设计的明确确认","folder","id")
@@ -65,6 +68,9 @@ def main():
         print(json.dumps(library.inventory(a.school),ensure_ascii=False,indent=2))
     elif a.cmd=="ingest":
         print("已入库或复用",", ".join(library.ingest(a.manifest)))
+    elif a.cmd=="cover-options":
+        from daylight_v4.cover_options import board
+        print(board(a.copy_folder, read(a.options), a.target))
     elif a.cmd=="review":
         folder = review.preview(a.selection,a.design,a.previous)
         print(read(folder/"job.json")["id"],folder/"index.html")

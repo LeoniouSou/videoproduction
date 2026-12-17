@@ -3,11 +3,12 @@ from html import escape as esc
 import re
 import shutil
 from .base import HERE, RATIOS, FPS, check, digest, fresh, read, sha, write
-from .layout import WEB, COVERS, composition, logo_for, open_page, posters, web
+from .layout import WEB, COVERS, LABEL_SCRIPT, composition, logo_for, open_page, posters, web
 from .library import browser, brand, brand_hashes, asset
 from .planning import fact
-from .story import changes, clean
+from .story import changes, clean, views
 from .copydesk import approved_design, merge_major_into_cover
+from . import visual_check
 
 
 def template_stamp(job=None):
@@ -15,6 +16,9 @@ def template_stamp(job=None):
     hashes = {p.name:sha(p) for p in paths if p.is_file()}
     # Existing proofs name the byte-identical original renderer "layout.py".
     hashes["layout.py"] = sha(HERE/"classic_layout.py")
+    if job and any("label_en" in item for item in job.get("visual_review", {}).get("assets", {}).values()):
+        hashes["scene_label.js"] = sha(LABEL_SCRIPT)
+        hashes["labeled_layout"] = sha(HERE/"layout.py")
     theme = composition(job["pages"][0]) if job and job.get("pages") else None
     if theme:
         hashes["cover_layout"] = sha(HERE/"cover_layout.py")
@@ -30,8 +34,9 @@ def template_stamp(job=None):
     return digest(hashes)
 
 
-def still(folder, r, n, poster=False):
-    return folder / r / f"{'poster' if poster else 'page'}-{n:02d}.png"
+def still(folder, r, n, poster=False, *, part=1):
+    suffix = f"-{part:02d}" if part > 1 else ""
+    return folder / r / f"{'poster' if poster else 'page'}-{n:02d}{suffix}.png"
 
 
 def clock(p):
@@ -104,13 +109,23 @@ def sheet(folder, job, delta):
         cap = f"海报 {i}" if poster else clean(row["cn"][0])
         when = "静态预览" if poster else clock(row)
         a.append(f'<article id="f{n}"><div class="title"><span class="n">{n:02}</span>'
-                 f'<h2>{esc(cap)}</h2><time>{when}</time></div><div class="stack"><div class="gallery">')
-        for r,c in zip(RATIOS,("land","tall")):
-            filename = still(folder,r,i,poster).relative_to(folder).as_posix()
-            ratio = r.replace("x",":")
-            a.append(f'<button class="{c}"><img src="{filename}" alt="{title} {esc(cap)} {ratio}">'
-                     f'<label>{ratio}　·　1080 × {3*RATIOS[r]}</label></button>')
+                 f'<h2>{esc(cap)}</h2><time>{when}</time></div><div class="stack"><div>')
+        scenes = [pages[0]] if poster else list(views(row))
+        for part, scene in enumerate(scenes, 1):
+            if len(scenes) > 1:
+                a.append(f'<p>画面 {part} / {len(scenes)}　·　{clock(scene)}</p>')
+            a.append('<div class="gallery">')
+            for r,c in zip(RATIOS,("land","tall")):
+                filename = still(folder,r,i,poster,part=part).relative_to(folder).as_posix()
+                ratio = r.replace("x",":")
+                a.append(f'<button class="{c}"><img src="{filename}" alt="{title} {esc(cap)} {ratio}">'
+                         f'<label>{ratio}　·　1080 × {3*RATIOS[r]}</label></button>')
+            a.append('</div>')
         a.append('</div><div class="copy"><dl>')
+        for key in (pages[0] if poster else row)["media"]:
+            label = job.get("visual_review", {}).get("assets", {}).get(key, {}).get("label_en")
+            if label:
+                a.append(f'<dt lang="en">{esc(label)}</dt><dd>图注 · {esc(job["sources"][key]["scene"])}</dd>')
         if not poster:
             rows = [(row["tag"],row["tag_cn"]), *zip(row["en"],row["cn"],strict=True)]
             md.extend([f"## {n:02}　{cap}　{when}",""])
@@ -144,6 +159,18 @@ def sheet(folder, job, delta):
         a.append(f'<li>{esc(row["label"])}（{esc(status)}）　{esc(statement)}{link}</li>')
     a.append('</ul>')
     a.append(thumbnail_check(job, len(groups)))
+    if "visual_review" in job:
+        visual = job["visual_review"]
+        a.append('<h3>选图理由与人物核对（内部）</h3><p>'+esc(visual["cover_reason"])+'</p><ul>')
+        for key, result in visual["scan"].items():
+            item = visual["assets"][key]
+            status = "无人" if item["people"] == "none" else visual_check.VIEWS[item["view"]]
+            if item.get("false_positive"):
+                status += "，人工复核误报"
+            a.append(f'<li>{esc(key)} · {esc(job["sources"][key]["scene"])} · {status} · '
+                     f'抽查 {result["samples"]} 帧，提示 {len(result["flags"])} 帧'
+                     f'<br>{esc(item.get("benefit", ""))}</li>')
+        a.append('</ul><p>人工复看两种画幅和全段动画。检查讲台、侧脸、屏幕、反光、姓名及任课暗示。</p>')
     a.append('<h3>内部核对</h3><p>每页保留 Mr.Su | STUDY IN CHINA（Mr.Su｜留学中国）。')
     a.append("对外可用校名。" if job["school"].get("public") else "公开画面隐藏校名。")
     a.append('请一并检查图片中的校徽、门牌、可辨识人物和素材使用范围。</p></aside>')
@@ -154,12 +181,20 @@ def sheet(folder, job, delta):
 
 
 def preview(selection, design_path, previous=None):
-    job = approved_design(selection, read(design_path))
+    design = read(design_path)
+    job = approved_design(selection, design)
+    job["visual_review"] = visual_check.inspect(job, design.get("visual_review"))
     from playwright.sync_api import sync_playwright
     job.update(brand=brand_hashes(), template=template_stamp(job))
     folder = selection.parent / job["version"]
     old = read(previous / "job.json") if previous else None
     delta = changes(job,old)
+    if old:
+        before = old.get("visual_review", {}).get("assets", {})
+        for i, page in enumerate(job["pages"], 1):
+            if any(k in before and before[k].get("label_en") != job["visual_review"]["assets"][k]["label_en"]
+                   for k in page["media"]):
+                delta.append(f"第 {i} 页 · 英文图注已更新")
     if old and composition(job["pages"][0]) != composition(old["pages"][0]):
         delta.insert(0, "第 1 页及配套海报的构图已更新")
     with fresh(folder) as tmp, sync_playwright() as pl:
@@ -168,14 +203,14 @@ def preview(selection, design_path, previous=None):
             for r in RATIOS:
                 (tmp/r).mkdir()
                 for n, card in enumerate(job["pages"],1):
-                    path = still(tmp,r,n)
                     if card["kind"]=="brand":
-                        shutil.copyfile(brand()[r],path)
+                        shutil.copyfile(brand()[r],still(tmp,r,n))
                         continue
                     try:
-                        page = open_page(b,job,card,r)
-                        page.screenshot(path=path)
-                        page.close()
+                        for part, scene in enumerate(views(card), 1):
+                            page = open_page(b,job,scene,r)
+                            page.screenshot(path=still(tmp,r,n,part=part))
+                            page.close()
                     except Exception as error:
                         raise ValueError(f"{r} 第 {n} 页 {card['key']}　{error}") from error
                 for n, group in enumerate(posters(job),1):
@@ -212,5 +247,6 @@ def checked(folder, approved=False):
 def approve(folder, exact_id):
     job = checked(folder)
     check(job["id"] == exact_id, f"选题与版本不符，本页编号为 {job['id']}")
+    check(not job["sources"] or "visual_review" in job, "旧分镜缺少配图复核，请保留旧稿并重新 review")
     write(folder/"approval.json", {"id":exact_id, "approved":digest(job)})
     return exact_id
