@@ -1,6 +1,7 @@
 """Fictional interviews and text approvals. No graphics, network or paid audio."""
 from copy import deepcopy
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -21,11 +22,31 @@ class InterviewAndCopy(unittest.TestCase):
         self.root = Path(tmp.name)
         self.brief = read(EXAMPLE / "brief.json")
         self.poster = read(EXAMPLE / "design.json")
-        self.speech = read(EXAMPLE / "speech.json")
 
     def select(self, code="S"):
         planning.select(self.brief, code, self.root / "selected")
         return self.root / "selected" / code / "selected.json"
+
+    def test_cli_follows_poster_plan_offline(self):
+        flow = read(ROOT / "references/plan.json")
+        cli = [sys.executable, "-X", "utf8", "-S", "scripts/daylight.py"]
+
+        def output(*args):
+            return subprocess.run([*cli, *args], cwd=ROOT, check=True,
+                                  capture_output=True, encoding="utf-8").stdout
+
+        summary = output()
+        self.assertEqual([s["id"] for s in flow["steps"]], ["topic", "copy", "cover", "design"])
+        for i, step in enumerate(flow["steps"], 1):
+            self.assertIn(f"{i}. {step['label']}", summary)
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            output("select", str(EXAMPLE / "brief.json"), "S", str(folder / "selected"))
+            chosen = folder / "selected/S/selected.json"
+            output("draft", str(chosen), str(EXAMPLE / "design.json"))
+            draft = chosen.parent / "poster-c1"
+            self.assertEqual(read(draft / "record.json")["mode"], flow["mode"])
+            self.assertFalse((draft / "copy-approval.json").exists())
 
     @staticmethod
     def assessment(total):
@@ -57,8 +78,8 @@ class InterviewAndCopy(unittest.TestCase):
             planning.choose(self.brief, "全部")
         selection = self.select()
         with self.assertRaisesRegex(ValueError, "首付金额"):
-            copydesk.draft(selection, self.speech)
-        self.assertFalse((selection.parent / "speech-c1").exists())
+            copydesk.draft(selection, self.poster)
+        self.assertFalse((selection.parent / "poster-c1").exists())
 
     def test_dispute_beats_high_score_without_blocking_other_projects(self):
         self.brief["topics"]["S"]["assessment"] = self.assessment(100)
@@ -107,7 +128,7 @@ class InterviewAndCopy(unittest.TestCase):
         selection = self.select()
         folder = copydesk.draft(selection, self.poster)
         with self.assertRaisesRegex(ValueError, "版本不符"):
-            copydesk.approve(folder, "sample-demo01-S-speech-c1")
+            copydesk.approve(folder, "sample-demo01-S-poster-c2")
         copydesk.approve(folder, "sample-demo01-S-poster-c1")
         self.poster["version"] = "v2"
         self.poster["pages"][0]["media"] = ["new-campus"]
@@ -125,46 +146,32 @@ class InterviewAndCopy(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "文案发生变化"):
                 copydesk.approved_design(selection, changed)
 
-    def test_speech_is_separate_and_may_be_split_into_short_shots(self):
+    def test_reject_foreign_mode_before_writing_or_approving(self):
         selection = self.select()
-        folder = copydesk.draft(selection, self.speech)
-        plan = dict(self.speech, copy_folder=folder.name, dm_request="program_contact")
-        expected = "\n".join(b["text"] for b in plan["beats"]) + "\n"
-        self.assertEqual((folder / "speech.txt").read_text("utf-8"), expected)
-        self.assertIn("中文对照", (folder / "copy.md").read_text("utf-8"))
-        with self.assertRaisesRegex(ValueError, "等待用户"):
-            copydesk.approved_speech(plan, selection.parent)
-        copydesk.approve(folder, "sample-demo01-S-speech-c1")
-        first = plan["beats"].pop(0)["text"].split(" ", 3)
-        plan["beats"][:0] = [{"text": " ".join(first[:3])}, {"text": first[3]}]
-        self.assertEqual(copydesk.approved_speech(plan, selection.parent), "sample-demo01-S-speech-c1")
-        with self.assertRaisesRegex(ValueError, "私信"):
-            copydesk.approved_speech(dict(plan, dm_request="major"), selection.parent)
-        with self.assertRaisesRegex(ValueError, "纯文字"):
-            copydesk.approved_design(selection, self.poster)
-        plan["beats"].reverse()
-        with self.assertRaisesRegex(ValueError, "句序"):
-            copydesk.approved_speech(plan, selection.parent)
+        with self.assertRaisesRegex(ValueError, "动态海报"):
+            copydesk.draft(selection, dict(self.poster, mode="speech"))
+        self.assertEqual(list(selection.parent.iterdir()), [selection])
 
-    def test_unverified_or_private_speech(self):
+        foreign = selection.parent / "other"
+        write(foreign/"record.json", {"mode": "speech", "id": "old"})
+        with self.assertRaisesRegex(ValueError, "动态海报"):
+            copydesk.approve(foreign, "old")
+        self.assertFalse((foreign/"copy-approval.json").exists())
+
+    def test_default_poster_preserves_existing_approval_id(self):
         selection = self.select()
-        for suffix, reason in [("Sample University", "隐藏校名"), ("9,000", "数字"),
-                               ("free tuition", "冲突"), ("Telegram", "站外")]:
-            data = deepcopy(self.speech)
-            data["beats"][0]["text"] += " " + suffix
-            with self.assertRaisesRegex(ValueError, reason):
-                copydesk.draft(selection, data)
-        self.speech["beats"][-1]["text"] = "BUDGET."
-        with self.assertRaisesRegex(ValueError, "私信"):
-            copydesk.draft(selection, self.speech)
-        self.speech["beats"][1]["bd"] = []
-        with self.assertRaisesRegex(ValueError, "依据"):
-            copydesk.draft(selection, self.speech)
+        self.poster.pop("mode", None)
+        folder = copydesk.draft(selection, self.poster)
+        self.assertEqual(folder.name, "poster-c1")
+        copydesk.approve(folder, "sample-demo01-S-poster-c1")
+        self.assertEqual(copydesk.checked(folder, approved=True)["mode"], "poster")
+        with self.assertRaisesRegex(ValueError, "动态海报"):
+            copydesk.approved_design(selection, dict(self.poster, mode="other"))
 
-    def test_changed_teleprompter_file_invalidates_approval(self):
-        folder = copydesk.draft(self.select(), self.speech)
-        copydesk.approve(folder, "sample-demo01-S-speech-c1")
-        (folder / "speech.txt").write_text("changed", encoding="utf-8")
+    def test_changed_copy_file_invalidates_approval(self):
+        folder = copydesk.draft(self.select(), self.poster)
+        copydesk.approve(folder, "sample-demo01-S-poster-c1")
+        (folder / "copy.md").write_text("changed", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "已修改"):
             copydesk.checked(folder, approved=True)
 

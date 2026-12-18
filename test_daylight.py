@@ -1,4 +1,4 @@
-"""Offline checks for planning, proofs and feedback. No brand files or paid calls required."""
+"""Offline checks for planning, proofs and delivery. No brand files or paid calls required."""
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -428,35 +428,15 @@ class Daylight(unittest.TestCase):
                 check(False,"failed check")
         self.assertFalse(folder.exists())
 
-    def stats(self, *rows):
-        path = performance.template(self.root/"metrics.csv")
-        with path.open("a",encoding="utf-8",newline="") as f:
-            writer = csv.DictWriter(f,fieldnames=performance.FIELDS)
-            for row in rows:
-                writer.writerow(dict(dict(video_id="sample-1-S-v1",school="sample",project="ug",
-                                          angle="选专业",platform="测试",account="a",post_id="p",
-                                          posted_on="2026-01-01",window_h=24,views=200),**row))
-        return path
-
-    def test_feedback_snapshots(self):
-        path = self.stats(dict(dms=6,qualified=2,retention_3s_pct="20%"),
-                          dict(window_h=48),dict(post_id="q",views=0))
-        self.assertEqual(len(performance.collect([path,path])),3)
-        text = performance.report([path,path],self.root/"results.md").read_text("utf-8")
-        self.assertIn("33.33%",text)
-        self.assertIn("30 | 10 |",text)
-        self.assertIn("48 小时",text)
-        self.assertIsNone(performance.rate(2,0))
-        self.assertIsNone(performance.rate(None,8))
-        self.assertEqual(performance.rate(0,8),0)
-
-    def test_feedback_rejects_conflicting_counts(self):
-        with self.assertRaisesRegex(ValueError,"不同数据"):
-            performance.collect([self.stats(dict(views=200),dict(views=222))])
-
-    def test_invalid_inquiries(self):
-        with self.assertRaisesRegex(ValueError,"有效咨询"):
-            performance.collect([self.stats(dict(dms=4,qualified=5))])
+    def test_delivery_sheet_contains_only_this_poster_without_invented_metrics(self):
+        job = {"id": "sample-demo01-S-v1", "school": {"id": "sample"},
+               "project": "ug", "topic": {"angle": "选专业"}}
+        dest = performance.template(self.root/"metrics.csv", job)
+        with dest.open(encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["video_id"], job["id"])
+        self.assertTrue(all(rows[0][k] == "" for k in performance.METRICS))
 
 
 if __name__=="__main__":

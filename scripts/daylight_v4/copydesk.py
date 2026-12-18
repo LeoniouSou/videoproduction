@@ -1,12 +1,11 @@
-"""Text-only decisions for Daylight posters and Mr.Su narration. No rendering or speech calls."""
+"""Bilingual copy and approval records for Daylight posters."""
 from copy import deepcopy
-from pathlib import Path
 import re
 
 from .base import FPS, check, digest, fresh, read, require, sha, slug, write
 from .library import PLANNED_SHOT
-from .planning import chosen, cta, fact, normal, school_for
-from .story import assemble, clean, protect
+from .planning import chosen
+from .story import assemble, clean
 
 
 def merge_major_into_cover(job):
@@ -35,13 +34,14 @@ def merge_major_into_cover(job):
             job["sources"].pop(key, None)
 
 
-def identity(selection, data, mode):
+def identity(selection, data):
+    check(data.get("mode", "poster") == "poster", "本分支只支持动态海报，请使用 poster 文案")
     rec = read(selection)
     version = slug(data.get("copy_version", "c1"))
     batch = slug(data["batch"])
     code = slug(rec["code"])
     sid = slug(rec["brief"]["school"]["id"])
-    return f"{sid}-{batch}-{code}-{mode}-{version}", selection.parent / f"{mode}-{version}"
+    return f"{sid}-{batch}-{code}-poster-{version}", selection.parent / f"poster-{version}"
 
 
 def poster_job(selection, data, *, draft):
@@ -97,74 +97,13 @@ def poster_draft(selection, data):
     return lines, poster_text(job)
 
 
-def speech_lines(plan):
-    beats = plan.get("beats")
-    check(isinstance(beats, list) and beats, "缺少口播内容")
-    for row in beats:
-        check(isinstance(row.get("text"), str) and row["text"].strip(), "缺少英文口播")
-    return [row["text"] for row in beats]
-
-
-def check_cta(text, keyword):
-    call = r"(?i:\b(?:DM|message|send|direct message)\b)[^.!?]{0,48}(?<!\w)"
-    check(re.search(call + re.escape(keyword) + r"(?!\w)", text),
-          "请在口播中明确引导站内私信已选的关键词")
-
-
-def speech_draft(selection, data):
-    brief, _, project, topic, _ = chosen(selection)
-    words = speech_lines(data)
-    beats = data["beats"]
-    for row in beats:
-        require(row, "cn")
-        check(isinstance(row.get("bd", []), list), "口播依据请按编号列成数组")
-    used = set(topic.get("uses", project["facts"]))
-    mentioned = {k for row in beats for k in row.get("bd", [])}
-    check(mentioned == used, f"口播与选题的招生依据不一致 {sorted(mentioned ^ used)}")
-    text = "\n".join(words)
-    protect(text, school_for(brief, topic), topic=topic)
-    if "dm_request" in topic:
-        check(cta(topic) in text, "请在口播中使用所选私信引导")
-    else:
-        check_cta(text, topic["keyword"])
-    evidence = []
-    for key in used:
-        field = project["facts"][key]
-        evidence.append(fact(field)[1])
-        related = normal(" ".join(r["text"] for r in beats if key in r.get("bd", [])))
-        for phrase in field.get("must_show", []):
-            check(normal(phrase) in related, f"口播缺少必要限定 {key} · {phrase}")
-        for phrase in field.get("forbid", []):
-            check(normal(phrase) not in normal(text), f"口播与已核对信息冲突 {key} · {phrase}")
-
-    def numbers(s):
-        return set(re.findall(r"\d+(?:\.\d+)?", s.replace(",", "")))
-
-    extra = numbers(text) - numbers(" ".join(evidence + [project.get("intake") or ""]))
-    check(not extra, f"请核对口播中的数字 {sorted(extra)}")
-    lines = intro(topic)
-    count = len(text.split())
-    lines += [f"英文约 {count} 词，按每分钟 140 词估计 {round(count*60/140)} 秒。以实际试读为准。", "",
-              "## 英文提词稿", "", "\n\n".join(words), "", "## 中文对照", ""]
-    for i, row in enumerate(beats, 1):
-        lines += [f"**{i:02}**　{row['cn']}", ""]
-    lines += ["## 讲述顺序与画面建议", "", data.get("delivery") or topic["story"], "",
-              f"站内私信　{cta(topic)}", ""]
-    return lines, dict(speech=words)
-
-
 def draft(selection, data):
-    mode = data.get("mode", "poster")
-    check(mode in ("poster", "speech"), "请选择 poster 或 speech")
-    name, folder = identity(selection, data, mode)
-    lines, copy = (speech_draft if mode == "speech" else poster_draft)(selection, data)
-    title = "口播稿" if mode == "speech" else "动态海报文案"
-    record = dict(id=name, mode=mode, selection=read(selection)["selection"], copy=copy)
+    name, folder = identity(selection, data)
+    lines, copy = poster_draft(selection, data)
+    record = dict(id=name, mode="poster", selection=read(selection)["selection"], copy=copy)
     with fresh(folder) as tmp:
-        write(tmp/"copy.md", "\n".join([f"# {title} · {name}", "", *lines,
+        write(tmp/"copy.md", "\n".join([f"# 动态海报文案 · {name}", "", *lines,
               "请确认这版文字或指出要改的段落。本次只审文案。"]))
-        if mode == "speech":
-            write(tmp/"speech.txt", "\n".join(copy["speech"]))
         record["files"] = {p.name: sha(p) for p in tmp.iterdir()}
         write(tmp/"record.json", record)
         write(tmp/"copy.sha256", digest(record))
@@ -174,6 +113,7 @@ def draft(selection, data):
 def checked(folder, *, approved=False):
     check((folder/"record.json").is_file(), "请先生成纯文字稿，交给用户确认")
     record = read(folder/"record.json")
+    check(record.get("mode") == "poster", "请使用动态海报文案记录")
     check((folder/"copy.sha256").read_text("utf-8").strip() == digest(record),
           "文案记录已改动，请创建新版本")
     for name, value in record["files"].items():
@@ -193,28 +133,12 @@ def approve(folder, exact_id):
 
 
 def approved_design(selection, data):
-    check(data.get("mode", "poster") == "poster", "静态设计需要海报文案")
-    name, folder = identity(selection, data, "poster")
+    name, folder = identity(selection, data)
     rec = checked(folder, approved=True)
-    check(rec["id"] == name and rec["mode"] == "poster" and
-          read(selection)["selection"] == rec["selection"], "选题或批次与确认稿不符")
+    check(rec["id"] == name and read(selection)["selection"] == rec["selection"], "选题或批次与确认稿不符")
     text = poster_text(poster_job(selection, data, draft=True))
     check(rec["copy"] == text, "文案发生变化，请用新的 copy_version 重新确认文案")
     job = poster_job(selection, data, draft=False)
     check(poster_text(job) == text, "画面文案与确认稿不符")
     job["approved_copy"] = {"id": name, "digest": digest(rec)}
     return job
-
-
-def approved_speech(plan, base):
-    require(plan, "copy_folder")
-    rec = checked(Path(base)/plan["copy_folder"], approved=True)
-    # Editing may split an approved paragraph into shorter timed shots.
-    spoken = " ".join(speech_lines(plan))
-    check(rec["mode"] == "speech" and " ".join(rec["copy"]["speech"]).split() == spoken.split(),
-          "请使用已确认的英文口播原文和句序")
-    if "keyword" in plan:
-        check_cta(spoken, plan["keyword"])
-    if "dm_request" in plan:
-        check(cta(plan) in spoken, "请核对口播稿中的私信引导")
-    return rec["id"]

@@ -4,7 +4,7 @@
 
 ## 运行环境
 
-在仓库根目录使用 Python 3.12。选题、纯文字稿和文案确认只需标准库。制作动态海报时安装 `python -m pip install -r requirements-daylight.txt`。优先复用本机 Chrome 或 Edge，若没有浏览器运行 `python -m playwright install chromium`。执行 `python scripts/daylight.py doctor` 核对品牌目录及渲染环境。无需语音服务。
+在仓库根目录使用 Python 3.12。选题、纯文字稿和文案确认只需标准库。制作动态海报时安装 `python -m pip install -r requirements-daylight.txt`。优先复用本机 Chrome 或 Edge，若没有浏览器运行 `python -m playwright install chromium`。执行 `python scripts/daylight.py doctor` 核对品牌目录及渲染环境。
 
 | 可选环境变量 | 默认位置或内容 |
 | --- | --- |
@@ -14,7 +14,7 @@
 | MRSU_CHROME | 本机 Chrome 或 Chromium 可执行文件 |
 | FFMPEG | 系统 FFmpeg，未安装时读取 imageio-ffmpeg |
 
-品牌原件不随仓库分发。缺少这些文件时可照常选题、写稿、整理素材、做复盘。不要换用陌生音乐、人物或字体。各校每批使用全新 `work/<school>/<batch>/`，仅 `work/<school>/library/` 跨批复用。用英文、数字、短横线和下划线命名。以下路径是示例，实际制作更换学校和批次。命令按用户所处阶段逐条执行，逐项按真实回复记录选题、文字和设计决定，禁止一键批准。
+品牌原件不随仓库分发。缺少这些文件时可照常选题、写稿、整理素材。不要换用陌生音乐、人物或字体。各校每批使用全新 `work/<school>/<batch>/`，仅 `work/<school>/library/` 跨批复用。用英文、数字、短横线和下划线命名。以下路径是示例，实际制作更换学校和批次。命令按用户所处阶段逐条执行，逐项按真实回复记录选题、文字和设计决定，禁止一键批准。
 
 ## 第一轮 · 口述到选题
 
@@ -47,24 +47,19 @@ python scripts/daylight.py select work/sample/demo01/brief.json "按你的推荐
 
 ## 第二轮 · 只审文字
 
-选题已确定才写完整稿。同题可任选一种，也可各写一份。用 `batch` 标记批次，`copy_version` 从 `c1` 开始。以下例子假设已选 S。
+选题已确定才写完整稿。用 `batch` 标记批次，`copy_version` 从 `c1` 开始。以下例子假设已选 S。
 
-- 海报默认 `mode` 为 `poster`，参照 [design.json](../examples/daylight/design.json) 写文字。手写页带 `purpose`（解决什么问题）、`visual`（拟用画面）、`seconds`、中英文与依据。此时可省 `version`、`major_media` 和每页 `media`。脚本自动带出专业、私信、固定片尾和发布文案。专业并入封面时从文案阶段起就写 `major_on_cover`。
-- 口播写 `"mode":"speech"`，参照 [speech.json](../examples/daylight/speech.json)。每段 `beats` 含 `text`、`cn`、`bd` 依据编号数组，纯衔接可留空数组。所有段落合计应覆盖所选依据。用 `delivery` 给出节奏和镜头建议。私信引导与题卡一致。数字、限定和禁用语作初筛，逐段人工复核归属和语义。
+- 动态海报的 `mode` 为 `poster`，参照 [design.json](../examples/daylight/design.json) 写文字。手写页带 `purpose`（解决什么问题）、`visual`（拟用画面）、`seconds`、中英文与依据。此时可省 `version`、`major_media` 和每页 `media`。脚本自动带出专业、私信、固定片尾和发布文案。专业并入封面时从文案阶段起就写 `major_on_cover`。
 
 ```powershell
 python scripts/daylight.py draft work/sample/demo01/selected/S/selected.json examples/daylight/design.json
-python scripts/daylight.py draft work/sample/demo01/selected/S/selected.json examples/daylight/speech.json
 ```
 
-交付对应目录的 `copy.md`，口播另有纯英文 `speech.txt`。停下等用户对具体文字版本表态。只写稿的任务到此结束。局部修改时沿用其他段落，用 `c2` 等新编号。下列命令是两个独立示例，只有用户明确通过对应稿件才可登记。
+交付对应目录的 `copy.md`，等待用户对这版文字表态。局部修改沿用其他段落，用 `c2` 等新编号。只有用户明确通过对应稿件才可登记。
 
 ```powershell
 python scripts/daylight.py approve-copy work/sample/demo01/selected/S/poster-c1 sample-demo01-S-poster-c1
-python scripts/daylight.py approve-copy work/sample/demo01/selected/S/speech-c1 sample-demo01-S-speech-c1
 ```
-
-**口播制作分支**　用户确认该口播并要求继续制作时，按 [V11 执行步骤](../SKILL.md#执行) 准备 `plan.json`。写入相对于该文件的 `"copy_folder":"selected/S/speech-c1"`。沿用已审的 `dm_request` 或旧版 `keyword`、英文用词和句序，允许把长段拆成短句。为各段补齐镜头、时间与其他制作字段。调用语音服务前先运行 `python scripts/daylight.py check-speech work/sample/demo01/plan.json` 离线核对记录。新付费配音命令要求通过口播稿校验。既有录音示例仍可复跑。口播无需海报设计审核。
 
 ## 项目总览
 
@@ -182,22 +177,3 @@ python scripts/daylight.py render work/sample/demo01/selected/S/v2 output/sample
 ```
 
 渲染前后校验审稿文件、素材、模板和品牌文件。内容变更需先更新预览。成片全量解码，核对分辨率、30 fps、帧数、音频时长、首尾有声和峰值，再把各页抽帧与静帧对照。检查 `internal/qa.json` 和两张抽帧图，播放首尾、片段过渡及音乐衔接。人工复核发丝边缘、实景归属、招生限定与校名隐藏。输出目录必须是新目录。交付 `public/index.html` 和 `MrSu-post.zip`，`internal/` 仅供内部核对。没有上传或自动发布命令。
-
-## 复盘 · 收到数据后
-
-内部表 `internal/performance.csv` 已带本片版本信息，可另建副本更新数据。没有成片时也能单独生成空表。一个帖子同一观察时长只留一行，建议使用发布后 24 小时或 72 小时的同口径快照。没有确切时长时先保留原始截图。
-
-```powershell
-python scripts/daylight.py template work/sample/demo01/performance.csv
-python scripts/daylight.py report work/sample/demo01/results.md work/sample/demo01/performance.csv
-```
-
-| 字段 | 记录方法 |
-| --- | --- |
-| video_id、school、project、angle | 作品版本、学校、项目、选题角度 |
-| platform、account、post_id、posted_on | 平台、账号、帖子标识、发布日期 YYYY-MM-DD |
-| window_h、views | 发布后累计小时数和累计播放 |
-| retention_3s_pct、avg_seconds、complete_pct | 3 秒留存百分数、平均观看秒数、完播百分数。0.46% 填 0.46 |
-| shares、dms、qualified、notes | 分享次数、私信人数、有效咨询人数、口径说明。没有的数据留空，不记个人联系方式 |
-
-`report` 可以同时读取多张表。相同记录去重，同一帖子同窗口的矛盾记录需先核实。按平台和窗口分组，千播指标为对应数量乘 1000 再除以播放量，私信有效率为有效咨询人数除以私信人数。报告给出对照，助手再根据样本解释观察与下一次试验。

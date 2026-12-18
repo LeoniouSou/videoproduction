@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import json
 import sys
-from daylight_v4 import copydesk, library, performance, planning, review
+from daylight_v4 import copydesk, library, planning, review
 from daylight_v4.base import ROOT, check, read, write
 
 
@@ -22,7 +22,15 @@ def doctor():
 
 
 def main():
-    parser = ArgumentParser(description="Mr.Su · 招生选题、动态海报和真人口播稿")
+    flow = read(ROOT/"references/plan.json")
+    steps = " → ".join(step["label"] for step in flow["steps"])
+    parser = ArgumentParser(description=f"Mr.Su 动态海报 · {steps}")
+    if len(sys.argv) == 1:
+        print("Mr.Su 动态海报　｜　先提供" + "和 ".join(flow["input"]))
+        for i, step in enumerate(flow["steps"], 1):
+            print(f"{i}. {step['label']}　{step['decision']}")
+        print("制作命令请查看 --help")
+        return
     commands = parser.add_subparsers(dest="cmd",required=True)
 
     def command(name, description, *fields):
@@ -34,9 +42,8 @@ def main():
     command("doctor","检查本机品牌素材、浏览器和 FFmpeg")
     command("plan","生成选题总览、专业表和简短策划卡","brief","target")
     command("select","根据用户的选题决定保存所选编号","brief","codes","folder")
-    command("draft","仅输出双语文字稿，支持动态海报和真人口播","selection","script")
+    command("draft","生成动态海报逐页双语审核稿","selection","script")
     command("approve-copy","仅按用户明确确认登记对应的文案版本","folder","id")
-    command("check-speech","离线核对制作计划和已通过的英文口播","plan")
     command("assets","检索该校的本地素材清单","school")
     command("ingest","归档本校的实景照片及原片","manifest")
     command("cover-options","确认文案后生成带英文图注的封面选图板","copy_folder","options","target")
@@ -44,9 +51,6 @@ def main():
     p.add_argument("--previous",type=Path,help="对比旧版审稿目录")
     command("approve","仅记录用户对整套设计的明确确认","folder","id")
     command("render","只合成已确认的指定版本","folder","target")
-    command("template","创建空白复盘表","target")
-    p = command("report","按平台和观察时长分组比较实测数据","target")
-    p.add_argument("files",nargs="+",type=Path)
     a = parser.parse_args()
     check(Path.cwd().resolve()==ROOT, f"请在项目根目录运行 {ROOT}")
     if a.cmd=="doctor":
@@ -62,8 +66,6 @@ def main():
         print(read(folder/"record.json")["id"], folder/"copy.md")
     elif a.cmd=="approve-copy":
         print("已记录文案确认",copydesk.approve(a.folder,a.id))
-    elif a.cmd=="check-speech":
-        print("口播原文校验通过",copydesk.approved_speech(read(a.plan),a.plan.parent))
     elif a.cmd=="assets":
         print(json.dumps(library.inventory(a.school),ensure_ascii=False,indent=2))
     elif a.cmd=="ingest":
@@ -79,10 +81,6 @@ def main():
     elif a.cmd=="render":
         from daylight_v4.production import render
         print(render(a.folder,a.target)/"public/index.html")
-    elif a.cmd=="template":
-        print(performance.template(a.target))
-    elif a.cmd=="report":
-        print(performance.report(a.files,a.target))
 
 
 if __name__=="__main__":

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Mr.Su 招生视频"
-  short_description: "访谈 BD 挖掘学生关心的卖点，先审文案，再做动态海报或真人口播"
-  default_prompt: "请用 $mrsu-school-video 根据校名和 BD 原话核对项目，逐轮追问最关键的缺口。给主推 S 和备选卡。我选题后先审中英文文案，需要口播时另写提词稿，文字确认后再制作。"
+  display_name: "Mr.Su 动态海报"
+  short_description: "输入校名和 BD 卖点，选题、审文案、选封面，确认后制作双画幅动态海报"
+  default_prompt: "请用 $mrsu-school-video 将我给的校名和 BD 原话做成动态海报，先给主推卖点，按选题、文案、封面和完整设计逐步确认。"

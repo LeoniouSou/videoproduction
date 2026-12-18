@@ -1,6 +1,1 @@
-numpy==2.2.6
-scipy==1.15.3
-Pillow==11.3.0
-opencv-python-headless==4.12.0.88
-imageio-ffmpeg==0.6.0
-praat-parselmouth==0.4.6
+-r requirements-daylight.txt
