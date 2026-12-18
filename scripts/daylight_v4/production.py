@@ -83,7 +83,7 @@ def frames_for(job, folder, ratio, clips):
                 count = card["end"]-card["start"]
                 for part, scene in enumerate(views(card), 1):
                     p = open_page(b,job,scene,ratio)
-                    p.evaluate(web("motion.js"), dict(kind=card["kind"],frames=count,fps=FPS))
+                    p.evaluate(web("motion.js"), dict(kind=card["kind"], frames=count, fps=FPS, last=n==len(job["pages"])-1))
                     approved = still(folder,ratio,n,part=part).read_bytes()
                     moving = {k:clips[k] for k in scene["media"] if k in clips}
                     length = scene["end"] - scene["start"]
@@ -96,7 +96,7 @@ def frames_for(job, folder, ratio, clips):
                             at = offset if offset<idx else offset-length+len(urls)
                             if offset<idx or at>idx:
                                 sources[key] = urls[at]
-                        if (frame==0 and n==1) or (not sources and 26<=frame<count-8):
+                        if card["kind"] == "overview" or (frame==0 and n==1) or (not sources and 26<=frame<count-8):
                             yield approved
                         else:
                             p.evaluate("arg=>window.drawFrame(arg)",dict(frame=frame,sources=sources))
@@ -186,6 +186,8 @@ def player(job):
                     f'<a href="cover-{r}.png">Cover</a>')
         for i in range(1,len(posters(job))+1):
             body.append(f'<a href="poster-{r}-{i:02}.png">Poster {i}</a>')
+        if any(page["kind"] == "overview" for page in job["pages"]):
+            body.append(f'<a href="overview-{r}.png" download>Program &amp; fees</a>')
         body.append('</section>')
     body.append('</main>')
     for label, text in job["captions"].items():
@@ -209,6 +211,9 @@ def render(folder, output):
             shutil.copyfile(still(folder,r,1),public/f"cover-{r}.png")
             for n in range(1,len(posters(job))+1):
                 shutil.copyfile(still(folder,r,n,True),public/f"poster-{r}-{n:02}.png")
+            for n, page in enumerate(job["pages"], 1):
+                if page["kind"] == "overview":
+                    shutil.copyfile(still(folder,r,n),public/f"overview-{r}.png")
             return inspect(job,folder,r,dest,internal)
         with ThreadPoolExecutor(max_workers=2) as pool:
             qc = dict(zip(RATIOS,pool.map(production,RATIOS),strict=True))

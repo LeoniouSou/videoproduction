@@ -1,4 +1,5 @@
 """Offline checks for planning, proofs and feedback. No brand files or paid calls required."""
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -43,6 +44,67 @@ class Daylight(unittest.TestCase):
         self.assertEqual(planning.choose(self.brief,"做 B、S、B"),["B","S"])
         with self.assertRaises(ValueError):
             planning.choose(self.brief,"封面可以")
+
+    def test_private_request_across_poster_and_captions(self):
+        prompt = "DM me your program of interest and your WeChat ID or WhatsApp number."
+        self.assertIn(prompt, planning.plan(self.brief))
+        job = self.job(self.select())
+        tip = job["pages"][-2]
+        self.assertEqual(tip["en"][-1], prompt)
+        self.assertIn("微信号或 WhatsApp 号码", tip["cn"][-1])
+        for text in job["captions"].values():
+            self.assertEqual(text.count(prompt), 1)
+            self.assertNotIn("BUDGET", text)
+
+    def test_dm_request_does_not_allow_external_contact_ads(self):
+        selection = self.select()
+        for extra in ("WhatsApp me", "Visit wa.me/123", "@myaccount", "Add me on WeChat"):
+            data = deepcopy(self.design)
+            data["short_copy"] = [extra]
+            with self.assertRaisesRegex(ValueError, "站外"):
+                self.job(selection, data)
+
+    def test_request_is_explicit_and_exclusive(self):
+        with self.assertRaises(ValueError):
+            planning.cta({"keyword": "BUDGET", "dm_request": "major"})
+        with self.assertRaises(ValueError):
+            planning.cta({"dm_request": "invalid"})
+        self.assertEqual(planning.cta({"dm_request": "major"}), "DM me your intended major.")
+
+    def test_keyword_remains_available_for_previously_selected_topics(self):
+        del self.topic["dm_request"]
+        self.topic["keyword"] = "BUDGET"
+        job = self.job(self.select())
+        self.assertEqual(story.tip_page(job["pages"])["en"][-1], "DM me “BUDGET”")
+        self.assertIn("DM me “BUDGET”", job["captions"]["short"])
+
+    def test_summary_is_a_still_between_recommendation_and_signoff(self):
+        loc = self.select("B")
+        course = read(EXAMPLE/"course.json")
+        initial = self.job(loc, course)
+        tip, card, brand = initial["pages"][-3:]
+        self.assertEqual([tip["kind"],card["kind"],brand["kind"]], ["tip","overview","brand"])
+        self.assertEqual(card["media"], [])
+        self.assertEqual(len(list(story.views(card))), 1)
+        self.assertEqual(card["end"]-card["start"], 8*story.FPS)
+        self.assertEqual((card["start"],card["end"]), (tip["end"],brand["start"]))
+        for lang in ("en","cn"):
+            self.assertEqual(card[lang][-1], tip[lang][-1])
+        del course["overview"]
+        original = self.job(loc, course)
+        self.assertEqual(original["captions"], initial["captions"])
+        self.assertEqual(original["total_frames"]+8*story.FPS, initial["total_frames"])
+        self.assertEqual(layout.cover_layout.listing(original, None), layout.cover_layout.listing(initial, None))
+
+    def test_summary_rejects_unsupported_amount_and_missing_translation(self):
+        loc = self.select("B")
+        course = read(EXAMPLE/"course.json")
+        course["overview"]["facts"] = ["start"]
+        with self.assertRaisesRegex(ValueError, "总览含缺少对应依据"):
+            self.job(loc, course)
+        course["overview"]["cn"].pop()
+        with self.assertRaisesRegex(ValueError, "中英文"):
+            self.job(loc, course)
 
     def test_student_question_and_offer_stay_with_their_topic(self):
         plan = planning.plan(self.brief)
@@ -110,7 +172,7 @@ class Daylight(unittest.TestCase):
                 self.assertIn("Can I apply?", cover)
                 for major in group["en"][1:]:
                     self.assertIn(major, poster)
-                self.assertIn(job["topic"]["keyword"], poster)
+                self.assertIn(planning.cta(self.topic), poster.replace("<br>", " "))
         front["composition"] = "count"
         front["en"][1] = "9"
         with self.assertRaisesRegex(ValueError, "专业数一致"):
@@ -183,7 +245,7 @@ class Daylight(unittest.TestCase):
 
     def test_selection_is_immutable(self):
         loc = self.select()
-        loc.write_text(loc.read_text("utf-8").replace("BUDGET","OTHER"),"utf-8")
+        loc.write_text(loc.read_text("utf-8").replace("program_contact","OTHER"),"utf-8")
         with self.assertRaisesRegex(ValueError,"改动"):
             planning.chosen(loc)
         with self.assertRaisesRegex(ValueError,"已存在"):
@@ -254,7 +316,7 @@ class Daylight(unittest.TestCase):
         html = (self.root / "index.html").read_text("utf-8")
         self.assertEqual(html.count('id="f3"'), 1)
         for part, view in enumerate(story.views(job["pages"][2]), 1):
-            self.assertIn(f"画面 {part} / 3　·　{review.clock(view)}", html)
+            self.assertIn(f"第 03 页　·　镜头 {part}/3　·　{review.clock(view)}", html)
             for ratio in ("3x4", "9x16"):
                 path = review.still(self.root, ratio, 3, part=part)
                 self.assertIn(path.relative_to(self.root).as_posix(), html)
@@ -305,7 +367,7 @@ class Daylight(unittest.TestCase):
         self.assertEqual(job["pages"][1]["en"][1:],["Finance","International Business"])
         for text in job["captions"].values():
             self.assertIn("Finance",text)
-            self.assertIn("DM me “BUDGET”",text)
+            self.assertIn(planning.cta(self.topic), text)
         self.design["version"]="v2"
         extra = dict(self.design["pages"][1],key="extra",seconds=3.2)
         self.design["pages"].insert(1,extra)

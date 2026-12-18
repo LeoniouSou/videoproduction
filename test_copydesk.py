@@ -80,7 +80,7 @@ class InterviewAndCopy(unittest.TestCase):
              patch.object(review, "browser", side_effect=AssertionError):
             folder = copydesk.draft(selection, self.poster)
             md = (folder / "copy.md").read_text("utf-8")
-            for text in ["Finance", "金融学", SIGNOFF, "BUDGET", "拟用画面", "还要额外", "英文发布文案"]:
+            for text in ["Finance", "金融学", SIGNOFF, "WeChat ID or WhatsApp number", "拟用画面", "还要额外", "英文发布文案"]:
                 self.assertIn(text, md)
             self.assertEqual({p.name for p in folder.iterdir()}, {"copy.md", "record.json", "copy.sha256"})
             with self.assertRaisesRegex(ValueError, "等待用户"):
@@ -93,6 +93,10 @@ class InterviewAndCopy(unittest.TestCase):
         first = copydesk.draft(selection, course)
         self.assertIn("3,500", (first / "copy.md").read_text("utf-8"))
         copydesk.approve(first, "sample-demo01-B-poster-c1")
+        changed = deepcopy(course)
+        changed["overview"]["en"][-1] = "Different fee note."
+        with self.assertRaisesRegex(ValueError, "文案发生变化"):
+            copydesk.approved_design(selection, changed)
         course["copy_version"] = "c2"
         second = copydesk.draft(selection, course)
         with self.assertRaisesRegex(ValueError, "等待用户"):
@@ -124,7 +128,7 @@ class InterviewAndCopy(unittest.TestCase):
     def test_speech_is_separate_and_may_be_split_into_short_shots(self):
         selection = self.select()
         folder = copydesk.draft(selection, self.speech)
-        plan = dict(self.speech, copy_folder=folder.name, keyword="BUDGET")
+        plan = dict(self.speech, copy_folder=folder.name, dm_request="program_contact")
         expected = "\n".join(b["text"] for b in plan["beats"]) + "\n"
         self.assertEqual((folder / "speech.txt").read_text("utf-8"), expected)
         self.assertIn("中文对照", (folder / "copy.md").read_text("utf-8"))
@@ -135,7 +139,7 @@ class InterviewAndCopy(unittest.TestCase):
         plan["beats"][:0] = [{"text": " ".join(first[:3])}, {"text": first[3]}]
         self.assertEqual(copydesk.approved_speech(plan, selection.parent), "sample-demo01-S-speech-c1")
         with self.assertRaisesRegex(ValueError, "私信"):
-            copydesk.approved_speech(dict(plan, keyword="WRONG"), selection.parent)
+            copydesk.approved_speech(dict(plan, dm_request="major"), selection.parent)
         with self.assertRaisesRegex(ValueError, "纯文字"):
             copydesk.approved_design(selection, self.poster)
         plan["beats"].reverse()

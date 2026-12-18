@@ -113,7 +113,7 @@ def sheet(folder, job, delta):
         scenes = [pages[0]] if poster else list(views(row))
         for part, scene in enumerate(scenes, 1):
             if len(scenes) > 1:
-                a.append(f'<p>画面 {part} / {len(scenes)}　·　{clock(scene)}</p>')
+                a.append(f'<p>第 {n:02} 页　·　镜头 {part}/{len(scenes)}　·　{clock(scene)}　·　换图时文字保留</p>')
             a.append('<div class="gallery">')
             for r,c in zip(RATIOS,("land","tall")):
                 filename = still(folder,r,i,poster,part=part).relative_to(folder).as_posix()

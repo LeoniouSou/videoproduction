@@ -65,7 +65,9 @@ def build(j,d):
   if row.get('face'):layers.append(['reaction',clock,end,row['face'],610])
   layers.extend([['add',clock,end,row['label'],300,856,90,'C',-3,1],['add',clock,end,row['headline'],1260,892,192,'Y',3]])
   clock=end
- p={k:j[k] for k in ['school','year','keyword','brief','hooks','card','background','sources','post']}
+ require(('dm_request' in j) != ('keyword' in j),'Choose one DM action')
+ action='dm_request' if 'dm_request' in j else 'keyword'
+ p={k:j[k] for k in ['school','year',action,'brief','hooks','card','background','sources','post']}
  l,r=j['break_rows']
  require(0<l<r<len(lines),'Break needs a re-entry')
  p.update(lines=lines,layers=layers,media=media,bd=bd,voice='voice.wav',flash=flash,pause=[lines[l][0],lines[r][0]])

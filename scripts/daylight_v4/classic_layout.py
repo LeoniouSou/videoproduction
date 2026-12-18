@@ -3,7 +3,8 @@ from html import escape
 from .base import HERE, RATIOS, check
 from .library import brand, local
 from .icons import icon, disc, mark
-from .story import clean
+from .story import clean, tip_page
+from .planning import PROGRAM_DM_LINES
 
 WEB = HERE / "web"
 TICK = '<svg width="16" height="16" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" d="m4 12 5 5L20 6"/></svg>'
@@ -39,13 +40,24 @@ def amount(e):
             f'<div><h3>{style(e[2])}</h3><p>{style(e[3])}</p></div></div>')
 
 
+def dm_button(text):
+    if text == " ".join(PROGRAM_DM_LINES):
+        lines = "<br>".join(map(escape, PROGRAM_DM_LINES))
+        return f'<strong class="program-contact">{lines}</strong>'
+    return f'<strong>{icon("msg",18)}{style(text)}</strong>'
+
+
 def action(e):
-    return (f'<div class="cta"><p>{style(e[-2])}</p>'
-            f'<strong>{icon("msg",18)}{style(e[-1])}</strong></div>')
+    return f'<div class="cta"><p>{style(e[-2])}</p>{dm_button(e[-1])}</div>'
 
 
 def page_body(job, page):
     k, e, photos = page["kind"], page["en"], page["media"]
+    if k == "overview":
+        rows = "".join(f'<div><dt>{style(e[i])}</dt><dd>{style(e[i+1])}</dd></div>'
+                       for i in range(2, len(e)-2, 2))
+        return (f'<h1>{style(e[0])}</h1><p>{style(e[1])}</p><dl>{rows}</dl>'
+                f'<div class="cta"><p>{style(e[-2])}</p>{dm_button(e[-1])}</div>')
     if k == "tip":
         return (photo(job, photos[0], "friends") +
                 f'<div id="tip"><img src="{brand()["avatar"].as_uri()}">'
@@ -80,7 +92,7 @@ def posters(job):
 
 
 def poster_body(job, group):
-    front, *_, tip, tail = job["pages"]
+    front, tip = job["pages"][0], tip_page(job["pages"])
     e = front["en"]
     group_title = "Majors taught in " + ("English" if group and group["lang"] == "en" else "Chinese")
     if group:

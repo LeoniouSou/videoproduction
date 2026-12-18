@@ -77,7 +77,7 @@
     {
       "key": "take",
       "purpose": "预算有限时，Mr.Su 建议先算哪两笔支出？",
-      "visual": "校园生活场景，Mr.Su 小头像和私信关键词",
+      "visual": "校园生活场景，Mr.Su 小头像和私信引导",
       "kind": "tip",
       "seconds": 4.8,
       "tag": "Mr.Su",

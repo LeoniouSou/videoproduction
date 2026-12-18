@@ -16,9 +16,14 @@
  const badge = q('header span');
  fit(badge,10,()=>tight(badge) || box(badge).left<box(q('header img')).right+4);
  const head=q("h1");
- const limit = q(".choices,.scene,.album");
+ const limit = q(".choices,.scene,.album,.overview dl");
  if (head) fit(head, isPoster?22:25, () => tight(head) ||
     box(head).bottom > (limit ? box(limit).top - 11 : box(q(".city")).top + (isPoster?20:38)));
+ if(q(".overview")){
+   const list=q(".overview dl");
+   if (list.scrollHeight>list.clientHeight+1 || all(".overview dt,.overview dd").some(tight))
+      throw new Error("总览太长，请精简费用行或备注，保留计费周期及申请条件");
+ }
  const value=q(".huge");
  if(value){
    fit(value,22,()=>box(value).width>146);

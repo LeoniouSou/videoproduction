@@ -5,7 +5,7 @@ import re
 
 from .base import FPS, check, digest, fresh, read, require, sha, slug, write
 from .library import PLANNED_SHOT
-from .planning import chosen, fact, normal, school_for
+from .planning import chosen, cta, fact, normal, school_for
 from .story import assemble, clean, protect
 
 
@@ -122,8 +122,11 @@ def speech_draft(selection, data):
     mentioned = {k for row in beats for k in row.get("bd", [])}
     check(mentioned == used, f"口播与选题的招生依据不一致 {sorted(mentioned ^ used)}")
     text = "\n".join(words)
-    protect(text, school_for(brief, topic))
-    check_cta(text, topic["keyword"])
+    protect(text, school_for(brief, topic), topic=topic)
+    if "dm_request" in topic:
+        check(cta(topic) in text, "请在口播中使用所选私信引导")
+    else:
+        check_cta(text, topic["keyword"])
     evidence = []
     for key in used:
         field = project["facts"][key]
@@ -146,7 +149,7 @@ def speech_draft(selection, data):
     for i, row in enumerate(beats, 1):
         lines += [f"**{i:02}**　{row['cn']}", ""]
     lines += ["## 讲述顺序与画面建议", "", data.get("delivery") or topic["story"], "",
-              f"站内私信关键词　{topic['keyword']}", ""]
+              f"站内私信　{cta(topic)}", ""]
     return lines, dict(speech=words)
 
 
@@ -212,4 +215,6 @@ def approved_speech(plan, base):
           "请使用已确认的英文口播原文和句序")
     if "keyword" in plan:
         check_cta(spoken, plan["keyword"])
+    if "dm_request" in plan:
+        check(cta(plan) in spoken, "请核对口播稿中的私信引导")
     return rec["id"]

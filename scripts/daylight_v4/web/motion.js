@@ -1,4 +1,4 @@
-({kind,frames,fps}) => {
+({kind,frames,fps,last}) => {
   const all = sel => [...document.querySelectorAll(sel)];
   const clamp = x => Math.max(0,Math.min(1,x));
   const ease = x => 1-(1-clamp(x))**3;
@@ -10,7 +10,7 @@
   const strokes = all('em svg');
   const out = document.createElement("div");
   out.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:30;background:#edf3ff";
-  if(kind==="tip") out.style.background = "#2160fb";
+  if(last) out.style.background = "#2160fb";
   document.body.append(out);
   function lift(el,x,dy) {
     const rest = 1-ease(x);
@@ -37,7 +37,7 @@
       }
     }));
     const fade = ease(1-left/.24);
-    out.style.opacity = kind==="tip" ? 1 : .52*fade;
-    if(kind==="tip") out.style.transform='translateY('+(100*(1-fade))+'%)';
+    out.style.opacity = last ? 1 : .52*fade;
+    if(last) out.style.transform='translateY('+(100*(1-fade))+'%)';
   };
 }

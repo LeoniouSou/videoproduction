@@ -2,7 +2,7 @@
 from . import cover_layout
 from .base import RATIOS, check
 from .cover_layout import COVERS, WEB, COMPOSITIONS, composition, html_page, logo_for, posters, web
-from .story import clean
+from .story import clean, tip_page
 
 
 def open_page(browser, job, page, ratio, *, poster=False, group=None):
@@ -37,7 +37,7 @@ def open_page(browser, job, page, ratio, *, poster=False, group=None):
     if poster:
         check(group, "长标题海报需要提供专业名单")
         language = "English" if group["lang"]=="en" else "Chinese"
-        expected.extend([f"Majors taught in {language}", *group["en"][1:], *job["pages"][-2]["en"][-2:]])
+        expected.extend([f"Majors taught in {language}", *group["en"][1:], *tip_page(job["pages"])["en"][-2:]])
     norm = lambda text: "".join(clean(text).split()).lower()
     check(norm(tab.locator("main").inner_text()) == norm("".join(expected)), f"{ratio} 长标题或正文不完整")
     return tab

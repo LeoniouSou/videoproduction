@@ -1,5 +1,6 @@
 """Mr. Su School Video 5.0. All paths relative to the job, no network during render."""
 from visual import *
+from daylight_v4.planning import PROGRAM_DM_LINES, cta
 import os,sys,subprocess as sp,json,shutil,textwrap,hashlib
 from scipy.io import wavfile
 cv2.setNumThreads(3)
@@ -21,15 +22,19 @@ def card(j,bg):
   require(sz>=33,'Shorten card text: '+s)
   d.text((x,y),s,font=ft(sz,b),fill=c,anchor='lm')
  logo=asset('mrsu-lockup-h-white.png',335);im.paste(logo,(85,141),logo)
- tx(620,190,f"{j['keyword']}  /  {j['year']}",38,C)
+ tx(620,190,str(j['year']) if 'dm_request' in j else f"{j['keyword']}  /  {j['year']}",38,C)
  tx(80,333,'Can I apply?',115,Y,900);tx(85,445,j['school'],50)
  a,b,c,d1,e,f,g,h=j['card']
  tx(85,530,a,39,'white',560)
  for y,end,col in [(609,1050,Y),(1092,1340,C)]:d.rounded_rectangle((76,y,987,end),30,K,outline=col,width=4)
  for y,msg,size,col in [(680,'01   '+b,40,Y),(762,c,50,'white'),(842,d1,44,C),(927,e,43,'white'),(990,f,42,'white'),(1162,'02   '+g,40,C),(1262,h,50,'white')]:tx(118,y,msg,size,col)
  d.rounded_rectangle((76,1402,988,1534),24,Y)
- tx(123,1466,'DM MR. SU   “'+j['keyword']+'”',62,K,900)
- tx(88,1603,'Include your age and preferred program.',39,'white',650)
+ if 'dm_request' in j:
+  lines=PROGRAM_DM_LINES if j['dm_request']=='program_contact' else [cta(j)]
+  for i,line in enumerate(lines):tx(108,1466+(i-(len(lines)-1)/2)*52,line,43,K,800)
+ else:
+  tx(123,1466,'DM MR. SU   “'+j['keyword']+'”',62,K,900)
+  tx(88,1603,'Include your age and preferred program.',39,'white',650)
  return im
 def decode(p):
  return np.frombuffer(sp.check_output([ff,'-v','error','-i',str(p),'-ac','1','-ar','24000','-f','f32le','-']),dtype='<f4')
@@ -72,7 +77,11 @@ def produce(path,out,mode):
  lines=j['lines'];t=lines[-1][1];pause=j['pause']
  require(0<=pause[0]<pause[1]<t and t<=180,'Invalid break or duration')
  require(len(j['hooks'])>=5 and lines[0][0]==0 and lines[0][1]<=5,'Need five hooks and early payoff')
- require(j['keyword'].lower() in ''.join(a[2] for a in lines[-6:]).lower().replace(' ',''),'Missing DM keyword')
+ ending=' '.join(a[2] for a in lines[-6:])
+ if 'dm_request' in j:
+  require(cta(j) in ' '.join(ending.split()),'Missing DM request')
+ else:
+  require(j['keyword'].lower() in ending.lower().replace(' ',''),'Missing DM keyword')
  require(j['sources'] and j['post'] and j['brief'] and set(j['bd'])==set(j['brief']),'Check sources, post and BD map')
  for key,ids in j['bd'].items():require(ids and all(0<=i<len(lines) for i in ids),key)
  sub='';end=0

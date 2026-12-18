@@ -14,7 +14,11 @@ def clean(s):
     return " ".join(s.replace("*", "").split())
 
 
-def protect(text, school):
+def protect(text, school, *, topic=None):
+    # Exempt only the prewritten request for the student's own details by DM.
+    # Any other contact mention, link, handle or claim must still pass below.
+    if topic and "dm_request" in topic:
+        text = text.replace(cta(topic), "DM me.")
     check(not re.search(r"https?://|www\.|@\w|wa\.me|whatsapp|wechat|telegram|t\.me/|"
                         r"guaranteed (?:scholarship|admission)|\b[\w.-]+\.com\b", text, re.I),
           "对外稿含有站外导流或无依据承诺")
@@ -92,6 +96,13 @@ def page_ok(page):
     require(page, "key", "kind", "tag", "tag_cn")
     slug(page["key"])
     kind, en, cn = page["kind"], page["en"], page["cn"]
+    if kind == "overview":
+        # Title, course summary, label/value pairs, estimate note, private action.
+        check(len(en) == len(cn) and len(en) >= 6 and len(en) % 2 == 0,
+              "项目总览需有中英文标题、课程简介、成对的费用项目和金额、备注")
+        check(all(isinstance(x, str) and clean(x) and x.count("*") % 2 == 0 for x in en+cn),
+              "项目总览有空白内容或未配对的强调标记")
+        return
     counts = {"cover": (6, 8), "majors": (2, 3, 4), "tip": (5,)}
     check(kind in BODY | set(counts), f"未知模板 {kind}")
     check(len(en) == len(cn) and len(en) in counts.get(kind, (3,)),
@@ -104,8 +115,12 @@ def page_ok(page):
           f"{page['key']} 缺少实景或素材数量不符")
 
 
+def tip_page(pages):
+    return next(page for page in pages if page["kind"] == "tip")
+
+
 def caption(story, design):
-    front, tip = story[0], story[-2]
+    front, tip = story[0], tip_page(story)
     en = front["en"]
     program = [f"Taught in {LANGUAGES[p['lang']][1]}\n" +
                "\n".join("• "+name for name in p["en"][1:]) for p in story if p["kind"] == "majors"]
@@ -132,7 +147,6 @@ def assemble(selection, design):
     b, code, p, topic, majors = chosen(selection)
     school = school_for(b, topic)
     version = slug(design["version"])
-    keyword = topic["keyword"]
     front, *middle, tip = design["pages"]
     check(front["kind"] == "cover" and tip["kind"] == "tip" and
           all(d["kind"] in BODY for d in middle), "顺序需为封面、可选正文、Mr.Su 私信页")
@@ -159,11 +173,21 @@ def assemble(selection, design):
                         check(all(m["lang"]==lang for m in majors), "封面授课语言与本批名单不符")
         if page is tip:
             item["en"] = ["Mr.Su’s take", topic["tip"], *tip["en"], cta(topic)]
-            item["cn"] = ["Mr.Su 的看法", topic["tip_cn"], *tip["cn"], f"站内私信我「{keyword}」"]
+            item["cn"] = ["Mr.Su 的看法", topic["tip_cn"], *tip["cn"], cta(topic, "cn")]
         pages.append(item)
         if page is front and degree:
             pages.extend(pack_majors(majors, design["major_media"], front["tag"], front["tag_cn"],
                                      design.get("major_seconds")))
+    if "overview" in design:
+        data = design["overview"]
+        check(isinstance(data, dict) and all(isinstance(data.get(k), list) and data[k]
+                                            for k in ("en", "cn", "facts")), "请补充项目总览及其招生依据")
+        check(not data.get("media"), "项目总览使用静态清单，无需配图")
+        require(data, "tag", "tag_cn")
+        pages.append(dict(key="overview", kind="overview", media=[], seconds=data.get("seconds", 8),
+                          tag=data["tag"], tag_cn=data["tag_cn"], facts=data["facts"],
+                          purpose="课程和各项费用合起来是多少？", visual="完整费用清单同屏，方便截图保存。",
+                          en=[*data["en"], cta(topic)], cn=[*data["cn"], cta(topic, "cn")]))
     sources = {}
     for page in pages:
         page_ok(page)
@@ -187,7 +211,7 @@ def assemble(selection, design):
     evidence = " ".join(fact(p["facts"][k])[1] for k in declared)
     text = "\n".join([*(clean(" ".join([v["tag"], *v["en"]])) for v in pages),
                       *captions.values()])
-    protect(text, school)
+    protect(text, school, topic=topic)
     for key in declared:
         row = p["facts"][key]
         for phrase in row.get("must_show", []):
@@ -200,6 +224,11 @@ def assemble(selection, design):
     def numbers(s):
         return set(re.findall(r"(?<!\d)\d+(?:\.\d+)?", s.replace(",", "")))
     allowed = numbers(evidence + " " + str(p.get("intake", "")))
+    if "overview" in design:
+        overview = pages[-2]
+        basis = " ".join(fact(p["facts"][k])[1] for k in overview["facts"])
+        amounts = numbers(" ".join(overview["en"][2:-1]))
+        check(amounts <= numbers(basis), f"项目总览含缺少对应依据的数字 {sorted(amounts - numbers(basis))}")
     if degree:
         # A count of majors must never double as evidence for a fee or score.
         text = re.sub(rf"\b{len(majors)}(?=\s+(?:[\w-]+\s+){{0,3}}(?:majors?|programs?|options?)\b)", "", text, flags=re.I)

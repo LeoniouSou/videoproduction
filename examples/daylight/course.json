@@ -87,6 +87,26 @@
       ]
     }
   ],
+  "overview": {
+    "tag": "One semester",
+    "tag_cn": "一个学期",
+    "seconds": 8,
+    "facts": ["fee", "start"],
+    "en": [
+      "Chinese language course",
+      "Beginners welcome. Classes are grouped by level.",
+      "Tuition per semester", "*¥3,500*",
+      "Housing", "Charged separately",
+      "Ask for housing rates before you apply."
+    ],
+    "cn": [
+      "汉语课程",
+      "零基础可报名，按水平分班。",
+      "每学期学费", "3,500 元",
+      "住宿费", "另付",
+      "申请前可先了解住宿费。"
+    ]
+  },
   "tags": [
     "#StudyChinese",
     "#MrSu"

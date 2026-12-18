@@ -93,7 +93,7 @@
       "duration": "约 23 秒",
       "tip": "I’d compare *costs.*",
       "tip_cn": "我会先比较开支。",
-      "keyword": "BUDGET"
+      "dm_request": "program_contact"
     },
     "A": {
       "project": "ug",
@@ -108,7 +108,7 @@
       "duration": "约 23 秒",
       "tip": "Start with your *goals.*",
       "tip_cn": "先想好学习目标。",
-      "keyword": "MAJORS"
+      "dm_request": "program_contact"
     },
     "B": {
       "project": "course",
@@ -119,11 +119,11 @@
       "why": "与本科分开，单独讲零基础入学。",
       "cover": "Start Chinese\n*from scratch*",
       "cover_cn": "零基础学中文",
-      "story": "校园 → 分班与课堂 → Mr.Su 建议与私信",
-      "duration": "约 18 秒",
+      "story": "校园 → 分班与课堂 → Mr.Su 建议与私信 → 项目总览",
+      "duration": "约 26 秒",
       "tip": "Start by *speaking.*",
       "tip_cn": "我建议先开口说。",
-      "keyword": "CHINESE"
+      "dm_request": "program_contact"
     }
   }
 }

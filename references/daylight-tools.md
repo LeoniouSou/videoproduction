@@ -31,7 +31,8 @@
 - `projects` 按批次、学历、招生渠道和适用条件分组。`degree` 用于学历，`course` 用于非学历。每个项目维护自己的 `intake` 和 `facts`。每个事实有标签 `label`，保留 `bd`、`official` 及原文 `source`。记录学校原文时写明年级和年份。金额写阿拉伯数字和周期。只来自老师的可公开条件保留 BD 标记。
 - 独立查阅学校国际招生原文和当期表格后，可将同义表述归一，原话保存在底稿。两栏实质不同或含 `question` 时列入待确认。已有明确决定才填 `confirmed` 作为最终口径，保留原始差异。用可选的 `must_show` 写必须同页出现的英文短语，用 `forbid` 拦截错误承诺。只验证明确写出的文字，语义仍由助手核对。
 - 学历项目将校方完整行放在 `catalog`，引用 `catalog_source`，本批名单放在 `majors`。逐行记录 `cn`、`en`、`lang`（en 或 zh），`note` 写科目及条件。中英文名和语言三项共同匹配。目录缺失且只有可靠 BD 来源时才使用 `bd_only: true`。用户已明确确认的本批差异用 `confirmed: true` 并在备注写根据。不同专业政策不同则拆项目，不把某一专业的 CSCA 科目套给全校。
-- `topics` 必含 S。选题指定项目 `project`，可用 `uses` 和 `majors` 仅引用该项目下本条适用的事实和专业编号。不写则使用该项目全部。为每题写 `pitch`、`why`、`angle`、`story`、`duration`、`tip`、`tip_cn` 和站内私信 `keyword`。
+- `topics` 必含 S。选题指定项目 `project`，可用 `uses` 和 `majors` 仅引用该项目下本条适用的事实和专业编号。不写则使用该项目全部。为每题写 `pitch`、`why`、`angle`、`story`、`duration`、`tip`、`tip_cn` 和私信引导。
+- 新动态海报在选题中填 `"dm_request": "program_contact"`，请学生私信意向项目及微信号或 WhatsApp 号码。只有用户单独指定时才用 `whatsapp` 只收 WhatsApp 号码，或用 `major` 只收意向专业。旧版 `keyword` 可单独使用，二者互斥。检查推荐页、费用总览、海报和发布文案，确认学生知道要发什么并能获得什么。画面不显示任何实际联系方式。
 - 由助手按[学生关心什么](daylight.md#学生关心什么)填写 `student_question`，用学生口吻写一句中文问题。标题写在 `cover` 与 `cover_cn`，`*文字*` 表示强调，确需提专业数时用 `{count}`。主卖点另排时用 `cover_benefit` 的 `en`、`cn` 写出英文及中文意思，金额要带币种、款项性质和适用周期。标题已表达完整时省略此项。这些信息供内部选题和审稿使用，不让用户填表。
 
 ```powershell
@@ -49,7 +50,7 @@ python scripts/daylight.py select work/sample/demo01/brief.json "按你的推荐
 选题已确定才写完整稿。同题可任选一种，也可各写一份。用 `batch` 标记批次，`copy_version` 从 `c1` 开始。以下例子假设已选 S。
 
 - 海报默认 `mode` 为 `poster`，参照 [design.json](../examples/daylight/design.json) 写文字。手写页带 `purpose`（解决什么问题）、`visual`（拟用画面）、`seconds`、中英文与依据。此时可省 `version`、`major_media` 和每页 `media`。脚本自动带出专业、私信、固定片尾和发布文案。专业并入封面时从文案阶段起就写 `major_on_cover`。
-- 口播写 `"mode":"speech"`，参照 [speech.json](../examples/daylight/speech.json)。每段 `beats` 含 `text`、`cn`、`bd` 依据编号数组，纯衔接可留空数组。所有段落合计应覆盖所选依据。用 `delivery` 给出节奏和镜头建议。私信关键词与题卡一致。数字、限定和禁用语作初筛，逐段人工复核归属和语义。
+- 口播写 `"mode":"speech"`，参照 [speech.json](../examples/daylight/speech.json)。每段 `beats` 含 `text`、`cn`、`bd` 依据编号数组，纯衔接可留空数组。所有段落合计应覆盖所选依据。用 `delivery` 给出节奏和镜头建议。私信引导与题卡一致。数字、限定和禁用语作初筛，逐段人工复核归属和语义。
 
 ```powershell
 python scripts/daylight.py draft work/sample/demo01/selected/S/selected.json examples/daylight/design.json
@@ -63,7 +64,15 @@ python scripts/daylight.py approve-copy work/sample/demo01/selected/S/poster-c1 
 python scripts/daylight.py approve-copy work/sample/demo01/selected/S/speech-c1 sample-demo01-S-speech-c1
 ```
 
-**口播制作分支**　用户确认该口播并要求继续制作时，按 [V11 执行步骤](../SKILL.md#执行) 准备 `plan.json`。写入相对于该文件的 `"copy_folder":"selected/S/speech-c1"`。沿用已审的关键词、英文用词和句序，允许把长段拆成短句。为各段补齐镜头、时间与其他制作字段。调用语音服务前先运行 `python scripts/daylight.py check-speech work/sample/demo01/plan.json` 离线核对记录。新付费配音命令要求通过口播稿校验。既有录音示例仍可复跑。口播无需海报设计审核。
+**口播制作分支**　用户确认该口播并要求继续制作时，按 [V11 执行步骤](../SKILL.md#执行) 准备 `plan.json`。写入相对于该文件的 `"copy_folder":"selected/S/speech-c1"`。沿用已审的 `dm_request` 或旧版 `keyword`、英文用词和句序，允许把长段拆成短句。为各段补齐镜头、时间与其他制作字段。调用语音服务前先运行 `python scripts/daylight.py check-speech work/sample/demo01/plan.json` 离线核对记录。新付费配音命令要求通过口播稿校验。既有录音示例仍可复跑。口播无需海报设计审核。
+
+## 项目总览
+
+多个价格、返款或课表需要同屏留存时，参考 [course.json](../examples/daylight/course.json)，在设计文件顶层增加可选的 `overview`。文字初稿就把它交给用户看，沿用推荐页的私信要求。若未提供，视频照常在推荐后接片尾。
+
+- 填写 `tag`、`tag_cn`、所用的 `facts` 编号，以及逐项对应的 `en` 和 `cn`。两组文字依次为项目标题、课程简介、一组或多组「费用名、金额或说明」、末行预算备注。私信句由工具补上，不占输入字段。不要填照片。
+- 学费、奖学金与到账条件、奖后学费、床位费与计费单位、申请费分别列清。要写合计，先按[费用核对方法](production-review.md#费用怎么让学生一眼看懂)核算，把天数、金额、包含项和排除项留在本批依据里。工具核对数字有无依据，算式和适用对象仍需人工核对。
+- `seconds` 默认 8 秒，可按阅读量调整。该页固定显示在真人片尾前，不换图、不逐行入场，额外导出两张 `overview-*.png`。画面放不下时缩短非必要措辞，保留周期、单位和条件。
 
 ## 选封面和审设计
 
@@ -106,6 +115,8 @@ python scripts/daylight.py ingest work/sample/demo01/media.json
 - 重复内容按哈希复用。同一编号不能覆盖原记录。更换素材、调整裁切或更新可用性时写新编号，复核原记录是否仍适用。保留视频链接和时间点。
 
 ### 封面选图板
+
+按[校门选图优先级](daylight.md#第三次确认--选一张封面图)比较不同机位。英文图注明确入口，如 `West Gate` 或 `South Gate at Dusk`，中文选图理由写清校区、角度、校名可见度及实景的吸引力。来自校方视频的俯拍或其他截图，记录原片链接和准确时间点。可放大读到招牌、校徽或有辨识度的地标时保留 `anonymous: false`。
 
 文案确认后，助手先按[英文图注](daylight.md#英文图注)和场景标准选出有不同看点的本校照片，候选数量按实际质量决定，选图板自动换行。写本批 `options.json`，按展示顺序排列素材库编号。每项带 `kind`、`people`、`label_en`、`cover_reason`，人物和误报字段同下方复核规则。下例的编号与数量仅作示意。
 

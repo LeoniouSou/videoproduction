@@ -119,18 +119,37 @@ def validate(brief):
         if review_item(brief, code)[3]:
             continue  # No need to invent a cover, recommendation or CTA to request missing facts.
         require(t, "pitch", "why", "cover", "cover_cn", "story", "tip",
-                "tip_cn", "keyword", "angle", "student_question")
+                "tip_cn", "angle", "student_question")
         check(isinstance(t["student_question"], str), f"{code} 学生问题请用一句话表达")
         if "cover_benefit" in t:
             benefit = t["cover_benefit"]
             check(isinstance(benefit, dict) and all(isinstance(benefit.get(k), str) and benefit[k].strip()
                                                     for k in ("en", "cn")),
                   f"{code} 请补齐封面卖点的英文和中文对照")
-        check(re.fullmatch(r"[A-Za-z0-9_-]{1,22}", t["keyword"]), "请用简短的站内私信关键词")
+        cta(t)
 
 
-def cta(t):
-    return f'DM me “{t["keyword"]}”'
+PROGRAM_DM_LINES = ("DM me your program of interest", "and your WeChat ID or WhatsApp number.")
+DM_REQUESTS = {
+    "program_contact": (" ".join(PROGRAM_DM_LINES),
+                        "请私信发我你感兴趣的项目，以及你的微信号或 WhatsApp 号码。"),
+    "whatsapp": ("DM me your WhatsApp number.", "请私信发我你的 WhatsApp 号码。"),
+    "major": ("DM me your intended major.", "请私信告诉我你想申请的专业。"),
+}
+
+
+def cta(t, lang="en"):
+    """Use one private action across the topic, images and captions."""
+    if "dm_request" in t:
+        check("keyword" not in t, "私信内容和旧版口令只选一种")
+        mode = t["dm_request"]
+        check(isinstance(mode, str) and mode in DM_REQUESTS, "请核对私信内容 dm_request")
+        return DM_REQUESTS[mode][0 if lang == "en" else 1]
+    # Reproduce older keyword campaigns without changing their approved wording.
+    word = t.get("keyword")
+    check(isinstance(word, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,22}", word),
+          "请指定私信内容 dm_request 或已有的站内私信关键词")
+    return f'DM me “{word}”' if lang == "en" else f"站内私信我「{word}」"
 
 
 def cell(text):

@@ -3,7 +3,7 @@ from html import escape
 from . import cover_layout, photo_layout
 from .base import HERE, RATIOS, check
 from .cover_layout import COVERS, WEB, logo_for, posters, web
-from .story import clean
+from .story import clean, tip_page
 
 COMPOSITIONS = (*cover_layout.COMPOSITIONS, "blue_award")
 LABEL_SCRIPT = HERE / "scene_label.js"
@@ -26,7 +26,7 @@ def html_page(job, page, poster=False, group=None):
     css += (COVERS/"cover.css").read_text("utf-8") + (COVERS/"blue_award.css").read_text("utf-8")
     title, amount, label, condition, left, right = (cover_layout.style(line, i == 0) for i, line in enumerate(e))
     scene = cover_layout.photo(job, page["media"][0], "place")
-    extra = cover_layout.listing(job, group) + cover_layout.action(job["pages"][-2]["en"]) if poster else ""
+    extra = cover_layout.listing(job, group) + cover_layout.action(tip_page(job["pages"])["en"]) if poster else ""
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><style>{css}</style>'
             f'<body><main class="composition blue_award {"print" if poster else "first"}">'
             f'<header><img src="{logo_for("blue_award").as_uri()}"><span>{escape(page["tag"])}</span></header>'
@@ -67,5 +67,5 @@ def _open_page(browser, job, page, ratio, *, poster=False, group=None):
     if poster:
         if group:
             check(tab.locator(".option span").all_text_contents() == group["en"][1:], "海报专业遗漏")
-        check(words.endswith(norm("".join(job["pages"][-2]["en"][-2:]))), "海报私信不一致")
+        check(words.endswith(norm("".join(tip_page(job["pages"])["en"][-2:]))), "海报私信不一致")
     return tab

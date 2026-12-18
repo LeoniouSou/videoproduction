@@ -4,7 +4,7 @@ from . import classic_layout as classic
 from .base import RATIOS, check
 from .classic_layout import WEB, posters, web, photo, style, action, TICK
 from .library import brand
-from .story import clean
+from .story import clean, tip_page
 
 COVERS = WEB / "covers"
 COMPOSITIONS = ("scholarship", "count", "photo")
@@ -28,8 +28,8 @@ def listing(job, group):
         entries = group["en"][1:]
     else:
         label = "Course details"
-        entries = [clean(p["en"][1]) for p in job["pages"][1:-2]][:3]
-        entries = entries or [clean(job["pages"][-2]["en"][1])]
+        entries = [clean(p["en"][1]) for p in job["pages"][1:] if p["kind"] not in ("tip", "overview", "brand")][:3]
+        entries = entries or [clean(tip_page(job["pages"])["en"][1])]
     rows = "".join(f'<div class="option">{TICK}<span>{escape(t)}</span></div>' for t in entries)
     return f'<section class="list"><h2>{label}</h2>{rows}</section>'
 
@@ -55,7 +55,7 @@ def html_page(job, page, poster=False, group=None):
     main = (f'<h1>{title}</h1><div class="benefit"><strong class="{value_class}">{style(e[1])}</strong>'
             f'<strong class="what">{style(e[2])}</strong><span class="condition">{style(e[3])}</span></div>')
     summary = f'<div class="summary"><b>{style(e[4])}</b><span>{style(e[5])}</span></div>'
-    extra = listing(job, group) + action(job["pages"][-2]["en"]) if poster else ""
+    extra = listing(job, group) + action(tip_page(job["pages"])["en"]) if poster else ""
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><style>{css}</style>'
             f'<body><main class="composition {theme} {"print" if poster else "first"}">'
             f'{lockup}{photo(job,page["media"][0],"place")}{main}{summary}{extra}</main></body></html>')
@@ -77,5 +77,5 @@ def open_page(browser, job, page, ratio, *, poster=False, group=None):
     if poster:
         if group:
             check(tab.locator(".option span").all_text_contents()==group["en"][1:], "海报专业遗漏")
-        check(words.endswith(norm("".join(job["pages"][-2]["en"][-2:]))), "海报私信不一致")
+        check(words.endswith(norm("".join(tip_page(job["pages"])["en"][-2:]))), "海报私信不一致")
     return tab

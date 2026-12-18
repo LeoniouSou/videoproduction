@@ -57,6 +57,13 @@ class Pipeline(unittest.TestCase):
  def test_cta(self):
   self.data['keyword']='WRONG'
   with self.assertRaisesRegex(ValueError,'DM keyword'):self.render()
+ def test_program_contact_card(self):
+  del self.data['keyword']
+  self.data['dm_request']='program_contact'
+  with self.assertRaisesRegex(ValueError,'Missing DM request'):self.render()
+  self.data['lines'][-1][2]=planning.cta(self.data)
+  self.render()
+  self.assertTrue((self.d/'output'/'shots.jpg').is_file())
  def test_outside_path(self):
   self.data['media'][0][1]='../private.jpg'
   with self.assertRaisesRegex(ValueError,'Missing local asset'):self.render()

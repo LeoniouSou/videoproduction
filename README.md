@@ -2,6 +2,8 @@
 
 **团队流程图**　[高清长图](references/mrsu-workflow.png) · [A4 单页打印版](references/mrsu-workflow.pdf)
 
+**开工前先看**　[招生视频复盘与交稿清单](references/production-review.md) 涵盖 BD 输入、费用计算、审稿时点和常见返工。
+
 黄色菱形标出需要你确认的环节。两种视频共用选题和文案审核，动态海报还要选封面并审核整套设计。只要稿件时，第二步确认后就交稿。
 
 制作电脑上的 `output/daylight-workflow-v1/MrSu-Daylight-使用指南.html` 是团队图文版，单个文件即可离线查看历史样例，支持切换画幅和逐页查看。它包含项目图片，未随代码分发。
