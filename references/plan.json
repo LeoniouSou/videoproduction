@@ -3,7 +3,7 @@
   "input": ["学校名称", "BD 原话"],
   "steps": [
     {"id": "topic", "label": "选卖点", "decision": "学生最关心哪个卖点？", "commands": ["plan", "select"]},
-    {"id": "copy", "label": "审文案", "decision": "逐页中英文和费用是否准确？", "commands": ["draft", "approve-copy"]},
+    {"id": "copy", "label": "审图文", "decision": "每页的文案、费用、配图和视觉重点是否合适？", "commands": ["draft", "approve-copy"]},
     {"id": "cover", "label": "选封面", "decision": "哪一张实景最能代表学校？", "commands": ["assets", "ingest", "cover-options"]},
     {"id": "design", "label": "确认出片", "decision": "两种画幅的整套设计可以定稿吗？", "commands": ["review", "approve", "render"]}
   ],

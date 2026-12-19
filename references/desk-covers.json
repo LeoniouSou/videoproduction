@@ -1,0 +1,73 @@
+{
+  "广东机电职业技术学院": [
+    {
+      "file": "19e79f26bede43ff70867852ac73d73b404264f78f568b720c4391cfa3a8ec57.jpg",
+      "scene": "北校区 · 西门",
+      "publisher": "广东机电职业技术学院",
+      "source": "https://www.gdmec.edu.cn/info/1021/6581.htm",
+      "campus": "北校区",
+      "anonymous": false,
+      "cover": true,
+      "photo_url": "https://www.gdmec.edu.cn/__local/7/42/38/76EF0602A0AE98F77DA0A5F5DE2_C8229868_13A39.jpg?e=.jpg",
+      "english": "West Gate",
+      "reason": "从校门望向教学楼，门牌和校园同框。",
+      "skin": "light",
+      "position": "51% 56%",
+      "school": "gdmec",
+      "id": "west",
+      "rights": "未注明"
+    },
+    {
+      "file": "dd6824800e1cc2018c2b80fa286222443c2faccdf058aabf65c146dc406683bd.jpg",
+      "scene": "北校区 · 航拍",
+      "publisher": "广东机电职业技术学院",
+      "source": "https://586ncebz0.wasee.com/wt/586ncebz0?def_sid=2454550",
+      "campus": "北校区",
+      "anonymous": true,
+      "cover": true,
+      "photo_url": "https://resource.720think.com/v/Data/upload/think720/202005/963692223/tiles/202605/3000756/vr/pano_b.jpg?t=1778662998",
+      "english": "North Campus · Aerial View",
+      "reason": "蓝天留出标题位置，近处教学楼和远山展示校园全貌。",
+      "skin": "full",
+      "position": "50% 50%",
+      "school": "gdmec",
+      "id": "sky",
+      "rights": "未注明"
+    },
+    {
+      "file": "dc2eab8ddeb0b3be0afbc2fa11c3d737cab2a026a79ffb881e1be54fa5a256b1.jpg",
+      "scene": "北校区 · 北门",
+      "publisher": "广东机电职业技术学院",
+      "source": "https://586ncebz0.wasee.com/wt/586ncebz0?def_sid=2453951",
+      "campus": "北校区",
+      "anonymous": false,
+      "cover": true,
+      "photo_url": "https://resource.720think.com/v/Data/upload/think720/202005/963692223/tiles/202310/2057382/vr/pano_f.jpg?t=1697167234",
+      "english": "North Gate",
+      "reason": "正面校名石配近景，适合强调学校辨识度。",
+      "skin": "blue",
+      "position": "50% 48%",
+      "school": "gdmec",
+      "id": "north",
+      "rights": "未注明"
+    },
+    {
+      "file": "fad821059361fe1a9668e1d8a42ab859f220b28e7cff30bce038ad9fde2003f2.jpg",
+      "scene": "北校区 · 西侧校园",
+      "publisher": "广东机电职业技术学院",
+      "source": "https://586ncebz0.wasee.com/wt/586ncebz0?def_sid=2454549",
+      "campus": "北校区",
+      "anonymous": true,
+      "cover": false,
+      "body": true,
+      "photo_url": "https://resource.720think.com/v/Data/upload/think720/202005/963692223/tiles/202605/3000761/vr/pano_b.jpg?t=1778662916",
+      "english": "North Campus · West View",
+      "reason": "校园西侧建筑和绿地，搭配升学方向。",
+      "skin": "light",
+      "position": "50% 62%",
+      "school": "gdmec",
+      "id": "campus-west",
+      "rights": "未注明"
+    }
+  ]
+}

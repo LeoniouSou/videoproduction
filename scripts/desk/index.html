@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr.Su · 动态海报工作台</title>
+<link rel="stylesheet" href="/desk.css">
+<link rel="stylesheet" href="/editor.css">
+<link rel="stylesheet" href="/covers.css">
+<link rel="stylesheet" href="/page-views.css">
+<script src="/voice.js" defer></script>
+<script src="/editor.js" defer></script>
+<script src="/covers.js" defer></script>
+<script src="/page-views.js" defer></script>
+<script src="/desk.js" defer></script>
+</head>
+<body>
+<header><div class="shell top">
+  <div class="logo"><b>Mr.Su<i></i></b><span>动态海报工作台</span></div>
+  <div class="row top-tools"><small id="model"></small><button id="fresh">＋ 新项目</button></div>
+</div></header>
+<main class="shell">
+  <nav aria-label="制作进度"></nav>
+  <div class="workspace">
+    <div class="primary-column">
+      <div id="panel"></div>
+      <div id="live" role="status" hidden></div>
+      <div id="error" role="alert" hidden></div>
+      <div id="composer"></div>
+    </div>
+    <aside id="brief"></aside>
+  </div>
+  <footer class="row"><span>Mr.Su　 /　 Study in China</span><span id="usage"></span></footer>
+</main>
+</body>
+</html>

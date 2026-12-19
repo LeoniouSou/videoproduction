@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><title>Daylight</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html{--ink:#102446;--gold:#ffc53d;--royal:#1d57e4;--navy:#082655}
+body{font:800 20px/1.07 Manrope,Arial,sans-serif;color:var(--ink);height:100vh;overflow:hidden;width:360px;text-rendering:geometricPrecision;background:white}
+header{position:absolute;top:6.1%;left:6.8%;right:6.8%;display:flex;align-items:center;justify-content:space-between;z-index:3}
+#logo{width:152px;display:block}
+#type{font-weight:800;font-size:18px;letter-spacing:-1px}
+#badge{display:flex;gap:3px;align-items:flex-end;transform:skewX(-21deg);padding-right:3px}
+#badge i{display:block;width:6px;height:15px;background:var(--gold)}
+#badge i+i{background:currentColor}
+#badge i:last-child{opacity:.45}
+section{position:absolute;z-index:2;left:6.8%;width:86.4%;display:flex;flex-direction:column;justify-content:center;align-items:start}
+p{width:100%;letter-spacing:-.047em;white-space:pre-line;overflow-wrap:anywhere;text-wrap:balance;line-height:1.075}
+figure{position:absolute;overflow:hidden;left:0;width:100%;bottom:0}
+#photo{width:100%;height:100%;object-fit:cover;display:block}
+figcaption{display:flex;align-items:center;gap:5px;position:absolute;left:6.8%;bottom:17px;font-size:11px;letter-spacing:.01em;line-height:1.2;font-weight:700;color:#fff;text-shadow:0 1px 3px #0e203a7a;z-index:1}
+figcaption svg{width:13px;fill:var(--gold)}
+figure:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 75%,#031327b3)}
+.light figure{height:49%}
+.light section{top:15%;height:39%;gap:9px;text-align:center}
+.light #lead{color:var(--ink);letter-spacing:-.03em}
+.light #payoff{font-weight:800;color:var(--royal);position:relative;line-height:1.08}
+.light #payoff span{background:linear-gradient(transparent 80%,#ffda62 80% 96%,transparent 96%)}
+.light #lead,.light #payoff{text-wrap:balance}
+.full{background:var(--navy);color:#fff}
+.full figure{height:100%}
+.full figure:after{background:linear-gradient(180deg,#001841c9 0%,#0c407e8a 31%,#15396d00 64%,transparent 78%,#02142cba)}
+.full section{top:15%;height:36%;align-items:start;gap:12px;justify-content:start}
+.full #lead{color:white;text-shadow:0 2px 12px #0827523d}
+.full #payoff{color:#ffda62;letter-spacing:-.04em;text-shadow:0 1px 10px #182d5666}
+.blue{color:white;background:#1449d8}
+.blue figure{top:36%;height:33%;bottom:auto}
+.blue section{display:contents}
+.blue p{position:absolute;left:6.8%;width:86.4%;display:flex;align-items:center}
+.blue #lead{top:13.5%;height:20.5%;letter-spacing:-.04em}
+.blue #payoff{top:70.8%;height:24%;color:#ffdc65}
+.blue #payoff strong{font-size:2.1em;letter-spacing:-.08em;line-height:.9}
+.blue #payoff.with-number{gap:15px}
+.blue #payoff.with-number span{flex:1}
+.blue figcaption{bottom:11px}
+.blue:before{content:"";width:320px;height:320px;border:1px solid #ffffff28;position:absolute;border-radius:50%;bottom:-217px;right:-125px;box-shadow:0 0 0 14px #1e55e3,0 0 0 15px #ffffff28,0 0 0 30px #1e55e3,0 0 0 31px #ffffff28}
+.type{background:linear-gradient(155deg,#f4f8ff,#e3edff);color:var(--royal)}
+.type.alt{background:linear-gradient(155deg,#1645b9,#1e5bfc);color:white}
+.type section{top:20%;height:62%;gap:28px}
+.type #payoff{color:var(--ink)}
+.type.alt #payoff{color:var(--gold)}
+.type:before{content:"";position:absolute;height:130px;width:380px;border-radius:100%;background:var(--gold);bottom:-85px;left:30px;transform:rotate(-14deg)}
+.type figure,[hidden]{display:none!important}
+</style>
+<header><img id="logo" alt="Mr.Su · Study in China"><span hidden id="type">Mr.Su · Study in China</span><div id="badge"><i></i><i></i><i></i></div></header>
+<figure><img id="photo" alt=""><figcaption><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23s9-9.7 9-14A9 9 0 103 9c0 4.3 9 14 9 14Zm0-10a4 4 0 100-8 4 4 0 000 8Z"/></svg><span id="scene"></span></figcaption></figure>
+<section><p id="lead"></p><p id="payoff"><span></span></p></section>
+<script>
+async function compose(opt){
+ const by=id=>document.getElementById(id),a=by('lead'),b=by('payoff'),pic=by('photo'),logo=by('logo');
+ document.body.className=opt.skin;
+ if(opt.font){
+   const f=new FontFace("Manrope",'url("'+opt.font+'")',{weight:"200 800"});
+   document.fonts.add(await f.load());
+ }
+ if(opt.logo){logo.src=opt.logo; await logo.decode()}else{logo.hidden=true;by('type').hidden=false}
+ if(opt.photo){pic.src=opt.photo;pic.style.objectPosition=opt.position;await pic.decode()}
+ by('scene').textContent=opt.scene;
+ a.textContent=opt.lead;b.firstElementChild.textContent=opt.payoff;b.hidden=!opt.payoff;
+ await document.fonts.ready;
+ const h=innerHeight;
+ const fit=(el,maxH,cap)=>{
+   for(let size=cap;size>=12;size-=0.5){
+     el.style.fontSize=size+'px';
+     const range=document.createRange();range.selectNodeContents(el);
+     if(el.scrollWidth<=el.clientWidth+1 && range.getBoundingClientRect().height<=maxH+1)return;
+   }
+   throw Error('Cover text does not fit');
+ };
+ if(opt.skin==='blue'){
+   const match=opt.payoff.match(/^(\d{1,2}) (.+)$/);
+   if(match){
+     const big=document.createElement('strong');
+     big.textContent=match[1]+' ';b.firstElementChild.textContent=match[2];
+     b.prepend(big);b.classList.add('with-number');
+   }
+   fit(a,h*.205,39);if(!b.hidden)fit(b,h*.24,47);
+ }else{
+   const area=document.querySelector('section'),total=area.clientHeight-parseFloat(getComputedStyle(area).gap)-3;
+   const light=opt.skin==='light'&&!b.hidden;
+   const split=light ? .40 : opt.skin.startsWith('type') ? .6 : .58;
+   fit(a,b.hidden?area.clientHeight:total*split,light?31:52);
+   if(!b.hidden)fit(b,total-a.offsetHeight,light?48:38);
+   if(area.scrollHeight>area.clientHeight+2) throw Error('Cover text overflow');
+ }
+ return [a.textContent,b.textContent].join(' ').trim();
+}
+</script></html>

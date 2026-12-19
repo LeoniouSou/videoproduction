@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Daylight · Proof</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:800 20px/1.13 Manrope,Arial,sans-serif;color:#0c244a;height:100vh;overflow:hidden;background:#fff}
+header{position:absolute;top:6%;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between}
+header img{width:147px}
+#marker{font-size:13px;letter-spacing:.06em;color:#1c52d8}
+section{position:absolute;left:7%;right:7%;top:18%;height:68%;display:flex;flex-direction:column;justify-content:center;gap:14px}
+p{white-space:pre-line;text-wrap:balance;letter-spacing:-.037em;flex-shrink:0}
+p:first-child{color:#174eda}
+p+p{font-size:.7em;letter-spacing:-.022em;line-height:1.22;font-weight:700}
+figure{position:absolute;inset:auto 0 0;height:41%;overflow:hidden}
+figure img{width:100%;height:100%;object-fit:cover;display:block}
+figure:after{content:"";position:absolute;inset:57% 0 0;background:linear-gradient(transparent,#001335d4)}
+figcaption{position:absolute;left:7%;bottom:5%;color:white;z-index:2;font-size:12px}
+figcaption:before{content:"";display:inline-block;vertical-align:2px;background:#ffce49;border-radius:100%;width:7px;height:7px;margin-right:6px}
+.photo section{top:16%;height:40%}
+.reverse{background:#edf4ff}
+.reverse figure{inset:17% 7% auto;border-radius:15px;height:32%}
+.reverse section{top:51%;height:44%}
+.reverse figcaption{left:5%;bottom:8%}
+#pick{position:absolute;top:21%;left:7%;right:7%;display:flex;align-items:center;gap:18px}
+#pick img{width:82px;height:82px;object-fit:cover;border-radius:50%;outline:4px solid white}
+#pick b{font-size:24px;letter-spacing:-.055em;background:linear-gradient(transparent 76%,#ffdb6d 76%)}
+.pick,.contact,.type{background:linear-gradient(148deg,#fff 15%,#e3efff 90%)}
+.pick section{top:42%;height:47%}
+.contact section{text-align:center}
+.contact section:before{content:"";width:67px;height:7px;background:#ffcb3e;align-self:center;margin-bottom:9px}
+.contact:after,.type:after,.pick:after{content:"";position:absolute;bottom:0;left:0;height:2%;width:100%;background:linear-gradient(90deg,#194ee4 80%,#ffd65d 80%)}
+.poster section{top:16%;height:77%;gap:9px}
+.poster section p{font-size:.63em;line-height:1.17;padding-top:10px;border-top:1px solid #ccddf0}
+.poster section p:first-child{font-size:1em;padding:0;border:none}
+.poster section p:last-child{color:#174eda;font-size:.52em}
+.tone-sky{background:linear-gradient(150deg,#f1f7ff,#cddfff)}
+.tone-cream{background:linear-gradient(135deg,#fffdfa,#fff0cd)}
+.tone-mint{background:linear-gradient(140deg,#f7fffd,#d5f5ed)}
+.tone-paper{background:#fff}
+.align-center section{text-align:center;align-items:center}
+.align-center section p{width:100%}
+.align-left section{text-align:left}
+.focus-second section p:first-child{font-size:.68em;color:#0c244a}
+.focus-second section p:nth-child(2){font-size:1em;color:#174eda}
+.focus-equal section p{font-size:.9em}
+.accent-orange section p:first-child,.accent-orange.focus-second section p:nth-child(2){color:#b94208}
+.accent-green section p:first-child,.accent-green.focus-second section p:nth-child(2){color:#00695a}
+.focus-second section p:first-child{color:#0c244a!important}
+.photo.big figure{height:51%}.photo.big section{height:31%}
+.photo.big.reverse figure{height:43%}.photo.big.reverse section{top:62%;height:33%}
+.photo.small figure{height:30%}.photo.small section{height:50%}
+.photo.small.reverse figure{height:24%}.photo.small.reverse section{top:44%;height:51%}
+[hidden]{display:none!important}
+</style>
+<header><img id="brand" alt="Mr.Su | Study in China"><span id="marker"></span></header>
+<figure hidden><img id="photo" alt=""><figcaption></figcaption></figure>
+<div id="pick" hidden><img id="avatar" alt="Mr.Su"><b>Mr.Su’s Pick</b></div><section></section>
+<script>
+async function compose(o){
+ const $=q=>document.querySelector(q),area=$("section");
+ const font=new FontFace("Manrope",'url("'+o.font+'")',{weight:"200 800"});
+ document.fonts.add(await font.load());
+ document.body.className=o.layout;
+ const look=o.look||{};
+ for(const key of ["tone","accent","align","focus"])if(look[key])document.body.classList.add(key+"-"+look[key]);
+ if(look.height)document.body.classList.add(look.height);
+ $("#brand").src=o.logo;
+ $("#marker").textContent=o.marker;
+ if(o.photo){
+   $("figure").hidden=false;
+   $("#photo").src=o.photo;
+   $("#photo").style.objectPosition=o.position;
+   $("#photo").style.transform="scale("+((look.zoom||100)/100)+")";
+   $("figcaption").textContent=o.scene;
+ }
+ if(o.layout==="pick"){$("#pick").hidden=false;$("#avatar").src=o.avatar;}
+ for(const text of o.lines){
+   const el=document.createElement("p");
+   const first=text.match(/^(.{1,18} ·)( .+)$/);
+   if(first){
+     const title=document.createElement("span");
+     title.style.whiteSpace="nowrap";title.textContent=first[1];el.append(title,first[2]);
+   }else el.textContent=text;
+   area.append(el);
+ }
+ await Promise.all(Array.from(document.images).filter(i=>i.src).map(i=>i.decode()));
+ await document.fonts.ready;
+ for(let px=o.layout==="poster"?34:42*(look.size||100)/100;px>=16;px-=.5){
+   area.style.fontSize=px+"px";
+   const children=Array.from(area.children);
+   const used=children.reduce((n,c)=>n+c.getBoundingClientRect().height,0)+parseFloat(getComputedStyle(area).gap)*(children.length-1);
+   if(used<=area.clientHeight&&children.every(c=>c.scrollWidth<=area.clientWidth+1))return children.map(c=>c.textContent);
+ }
+ return null;
+}
+</script></html>
